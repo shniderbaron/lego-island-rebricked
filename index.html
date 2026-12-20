@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base target="_top"><meta name="theme-color" content="#043793">
+<title>RE-BRICKED • A fan restoration of LEGO® Island for Windows</title>
+<meta name="description" content="Return to LEGO Island with Pepper in an independent, open-source restoration for Windows. Compare the 1997 PC game with RE-BRICKED, see gameplay and install with your original disc or game files.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RE-BRICKED • A fan restoration of LEGO® Island">
+<meta property="og:description" content="An independent fan restoration of the 1997 PC game. Bring your game files and come back to the island.">
+<meta property="og:image" content="https://shniderbaron.github.io/lego-island-rebricked/assets/social.jpg?v=2">
+<meta property="og:image:alt" content="RE-BRICKED fan restoration with Pepper holding out a pizza">
+<link rel="icon" type="image/svg+xml" href="assets/brick.svg">
+
+<link rel="stylesheet" href="style.css?v=2">
+<script src="island.js" defer></script>
+</head>
+<body id="start">
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
+ <defs>
+  <clipPath id="pepper" clipPathUnits="objectBoundingBox"><path transform="scale(.00096153846 .00102040816)" d="M80 113 140 103 244 116 295 81 305 75 344 69 396 74 443 91 461 111 496 173 490 218 466 204 452 353 430 370 410 371 409 388 458 399Q469 401 469 414L468 464Q530 450 620 451C807 451 985 538 985 654Q980 756 945 804C913 925 745 990 470 912L466 876 408 850 399 891 556 980H121Q74 955 76 891T142 800Q130 765 149 734L132 721 133 681 160 531 151 495Q157 450 178 438L185 399Q187 382 211 382L272 378V361L251 353 230 335 238 196 235 182 87 141Z"/></clipPath>
+  <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .7a11.52 11.52 0 0 0-3.64 22.45c.58.1.79-.25.79-.55v-2.15c-3.21.7-3.89-1.37-3.89-1.37-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.71.08-.71 1.16.09 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.74.41-1.25.74-1.53-2.57-.29-5.27-1.29-5.27-5.7 0-1.26.45-2.29 1.19-3.1-.12-.3-.51-1.48.12-3.07 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.77 0C17.15 5.12 18.11 5.43 18.11 5.43c.64 1.59.24 2.77.12 3.07.74.81 1.19 1.84 1.19 3.1 0 4.42-2.71 5.4-5.28 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.52 11.52 0 0 0 12 .7Z"/></symbol>
+  <symbol id="get" viewBox="0 0 24 24"><path d="M4 16v5h16v-5M12 2v13m-5-5 5 5 5-5"/></symbol>
+  <symbol id="playIcon" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9Z" fill="currentColor"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="offsite" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+ </defs>
+</svg>
+<a class="skip" target="_self" href="#main">Skip to content</a>
+<header>
+ <div class="wrap bar">
+  <a class="brand" target="_self" href="#start" aria-label="RE-BRICKED home"><img src="assets/brick.svg" alt="" width="43" height="36">RE-BRICKED</a>
+  <button id="toggle" aria-controls="links" aria-expanded="false"><span>Menu</span><svg viewBox="0 0 24 24" class="i"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+  <nav id="links" aria-label="Main">
+   <a target="_self" href="#compare">Then &amp; now</a>
+   <a target="_self" href="#features">Features</a>
+   <a target="_self" href="#gallery">Gallery</a>
+   <a target="_self" href="#play">How to play</a>
+   <a class="git" href="https://github.com/shniderbaron/lego-island-rebricked"><svg aria-hidden="true"><use href="#git"/></svg>GitHub</a>
+  </nav>
+ </div>
+</header>
+<main id="main">
+ <section class="hero" id="home" aria-label="A fan restoration">
+  <div class="wrap intro">
+   <div class="lead">
+    <div class="ribbon"><span>★</span> A fan restoration of LEGO® Island <span>★</span></div>
+    <h1><img src="assets/wordmark.webp?v=2" width="720" height="127" alt="RE-BRICKED" fetchpriority="high"></h1>
+    <p><strong class="welcome">Welcome back!</strong>Grab your skateboard and join Pepper in this free, open‑source restoration of the 1997 PC classic.</p>
+    <div class="actions">
+     <a class="btn" target="_self" href="#play"><svg class="i" aria-hidden="true"><use href="#get"/></svg>Download</a>
+     <a class="btn light" href="assets/island-tour.mp4" id="watch"><svg class="i" aria-hidden="true"><use href="#playIcon"/></svg>Watch gameplay</a>
+    </div>
+    <small>Windows 10 / 11 <b>•</b> Original game files required</small>
+   </div>
+   <div class="courier" aria-hidden="true">
+    <img class="pepper" src="assets/pepper.webp" width="1040" height="980" alt="" fetchpriority="high">
+    <svg class="spark" viewBox="0 0 100 88"><path fill="#ffda0f" d="m13 4 26 46-9 8L0 16zm44 7 13 3-11 29-9-4zM3 65l17 2-1 9-19 2z"/></svg>
+   </div>
+  </div>
+ </section>
+ <section id="compare" class="paper">
+  <div class="wrap versus">
+   <div>
+    <p class="eyebrow">Side by side</p>
+    <h2>Then <em>&amp;</em> now</h2>
+    <p>Same island, same camera. Drag the divider to travel between the original game and RE-BRICKED.</p>
+    <div id="spots" role="group" aria-label="Compare a location">
+     <button data-spot="beach" aria-pressed="true">Beach</button><button data-spot="information-tower" aria-pressed="false">Info Tower</button><button data-spot="pizzeria" aria-pressed="false">Pizzeria</button><button data-spot="garage" aria-pressed="false">Garage</button><button data-spot="race" aria-pressed="false">Racetrack</button><button data-spot="castle" aria-pressed="false">Castle</button>
+    </div>
+   </div>
+   <div class="display">
+    <div class="split">
+     <img id="before" src="assets/beach-before.webp" alt="Beach in the original game" width="1280" height="720">
+     <img id="after" src="assets/beach-after.webp" alt="Beach in RE-BRICKED" width="1280" height="720">
+     <span class="label old">1997</span><span class="label new">RE-BRICKED</span>
+     <div id="handle" aria-hidden="true"><span><svg class="i"><use href="#next"/></svg><svg class="i"><use href="#next"/></svg></span></div>
+     <input id="wipe" type="range" min="0" max="100" value="42" aria-label="Original game visible" aria-valuetext="42% original">
+    </div>
+   </div>
+  </div>
+ </section>
+ <section id="features">
+  <div class="wrap">
+   <p class="eyebrow">The restoration</p>
+   <h2>What’s new on the island?</h2>
+   <div class="tour">
+    <div class="tv">
+     <video loop muted playsinline preload="none" width="1280" height="720" poster="assets/shoreline.webp" src="assets/island-tour.mp4" aria-label="Silent gameplay highlights"></video>
+     <button id="pause" aria-label="Play gameplay reel"><svg class="i" aria-hidden="true"><use href="#playIcon"/></svg></button>
+     <a id="expand" href="assets/island-tour.mp4" aria-label="Enlarge gameplay reel"><svg viewBox="0 0 24 24" class="i" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></a>
+    </div>
+    <div class="details">
+     <div><h3>From sunrise to closing time</h3><p>Catch the lights coming on at the pizzeria, dodge traffic on the way to the beach and follow the white brick wakes of passing boats.</p></div>
+     <div><h3>21 rooms rebuilt in 3D</h3><p>Visit the Infomaniac, try the controls in the Sky Booth and assemble your helicopter at the police station.</p></div>
+     <div><h3>Hands on the wheel</h3><p>Look down at working gauges and your minifigure hands. Take on the haunted racetrack with smoother steering, mouse look and gamepad controls.</p></div>
+    </div>
+   </div>
+  </div>
+ </section>
+ <section class="paper" id="gallery">
+  <div class="wrap">
+   <div class="galleryTop">
+    <div><p class="eyebrow">Captured in-engine</p><h2>Island snapshots</h2></div>
+    <a class="textlink" href="https://github.com/shniderbaron/lego-island-rebricked/releases/latest/download/Re-Bricked-Media.zip"><svg class="i" aria-hidden="true"><use href="#get"/></svg>Get the media kit</a>
+   </div>
+   <div class="gallery">
+    <a href="assets/delivery.webp"><img loading="lazy" src="assets/delivery.webp" width="1920" height="1080" alt="Pepper’s pizza run"></a>
+    <a href="assets/race.webp"><img loading="lazy" src="assets/race.webp" width="1920" height="1080" alt="The starting grid"></a>
+    <a href="assets/chase.webp"><img loading="lazy" src="assets/chase.webp" width="1920" height="1080" alt="The Brickster’s getaway"></a>
+    <a href="assets/night.webp"><img loading="lazy" src="assets/night.webp" width="1920" height="1080" alt="A late slice at the pizzeria"></a>
+    <a href="assets/lobby.webp"><img loading="lazy" src="assets/lobby.webp" width="1920" height="1080" alt="Inside the Information Center"></a>
+    <a href="assets/gate.webp"><img loading="lazy" src="assets/gate.webp" width="1920" height="1080" alt="Ghosts in the race tunnel"></a>
+    <a href="assets/town.webp"><img loading="lazy" src="assets/town.webp" width="1920" height="1080" alt="A pilot’s view of the island"></a>
+    <a href="assets/tower.webp"><img loading="lazy" src="assets/tower.webp" width="1920" height="1080" alt="The view from the hill"></a>
+    <a href="assets/shoreline.webp"><img loading="lazy" src="assets/shoreline.webp" width="1920" height="1080" alt="Riding the bay"></a>
+   </div>
+  </div>
+ </section>
+ <section id="play">
+  <div class="wrap install">
+   <div>
+    <p class="eyebrow">Windows preview • v0.1.0</p>
+    <h2>Ready to ride?</h2>
+    <p>You’ll need your own copy of LEGO Island. The download contains the restoration only.</p>
+    <a class="btn" href="https://github.com/shniderbaron/lego-island-rebricked/releases/latest">Download on GitHub<svg class="i" aria-hidden="true"><use href="#offsite"/></svg></a>
+   </div>
+   <div class="setup">
+    <ol>
+     <li>Extract <strong>Re-Bricked-Windows-x64.zip</strong> to a new folder you can write to.</li>
+     <li>Run <strong>Setup.exe</strong> and select your original CD, ISO or folder containing the complete disc data.</li>
+     <li>Let setup build the local game packs. Open <strong>Setup.exe</strong> again to play.</li>
+    </ol>
+    <details><summary>System requirements</summary><p>Windows 10 or 11 (64-bit), a Direct3D 12 graphics card, .NET Framework 4.8 and 5 GB free. Tested with the English 1.1 release. Other editions are unverified.</p></details>
+    <details><summary>Controls &amp; delivery tips</summary><p>Use WASD and the mouse, or move with the left stick and look with the right. Press A to interact. Hold Y or Ctrl to see the objective beam. For Pepper’s first delivery, skate toward the jail beside the helipad.</p></details>
+   </div>
+  </div>
+ </section>
+</main>
+<footer>
+ <div class="wrap end">
+  <div><a class="brand" target="_self" href="#start"><img src="assets/brick.svg" width="37" height="32" alt="">RE-BRICKED</a><p>A fan restoration by <a href="https://github.com/shniderbaron">Shniderbaron</a>.</p></div>
+  <div><p>This independent fan project is not affiliated with the LEGO Group. LEGO® is a trademark of the LEGO Group, which does not sponsor, authorize or endorse this project. Original game assets belong to their respective owners.</p>
+  <p><a href="https://github.com/shniderbaron/lego-island-rebricked">Source code</a> · <a href="https://github.com/shniderbaron/lego-island-rebricked/issues">Report an issue</a> · <a href="assets/Barlow-OFL.txt">Typeface license</a></p></div>
+ </div>
+</footer>
+<dialog id="viewer" aria-labelledby="caption">
+ <div class="mediaBox">
+  <button id="dismiss" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#close"/></svg></button>
+  <img id="large" alt="" hidden>
+  <video controls muted playsinline loop id="film" hidden aria-label="30 seconds of gameplay"></video>
+  <div class="mediaBar">
+   <button id="prev" aria-label="Previous screenshot"><svg class="i" aria-hidden="true"><use href="#next"/></svg></button>
+   <span id="caption" aria-live="polite"></span>
+   <button id="nextPic" aria-label="Next screenshot"><svg class="i" aria-hidden="true"><use href="#next"/></svg></button>
+  </div>
+ </div>
+</dialog>
+</body>
+</html>
+
+
+
+
+
