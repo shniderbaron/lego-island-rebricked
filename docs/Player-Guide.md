@@ -1,6 +1,6 @@
 # LEGO Island RE-BRICKED | Player’s guide
 
-**Unofficial fan restoration | Windows x64 | Preview v0.1.1**
+**Unofficial fan restoration | Windows x64 | Preview v0.1.2**
 
 *Screenshot. Pepper rides past the pizzeria on his yellow skateboard with a pizza in hand.*
 
@@ -38,7 +38,7 @@ Open the blue book and enter a name. Press the yellow check mark to register. Dr
 
 ## Controls at a glance
 
-Move a stick or press a button to take control. While you walk, the pointer disappears and A interacts with whatever is in the middle of the screen.
+Move a stick or press a button to take control. While you walk, aim until the cyan dot appears over something interactive. Press A to use it.
 
 ### Xbox-style gamepad
 
@@ -70,6 +70,38 @@ Move a stick or press a button to take control. While you walk, the pointer disa
 ### Using a dashboard button
 
 Tap Y, point with a stick, press A, then press B to drive again. Use the tip of the blue cone. A red cone means dialogue has temporarily locked clicks.
+
+## Six ways to ride
+
+Move the right stick down to see your ride. Click the stick to level the view. Tap Y to bring up the pointer, then press A on a control.
+
+*Screenshot. Police motorcycle in first person.*
+
+### Police motorcycle
+
+Find the white motorcycle outside the police station. Fuel is on the left and speed is on the right.
+
+*Screenshot. Bicycle in first person.*
+
+### Bicycle
+
+Click the bell on the red handlebar to ring it. Use the red information button to return to the tower.
+
+*Screenshot. Dune buggy in first person.*
+
+### Dune buggy
+
+Choose a fender color in the garage. Try the horn under the red bar. On the ambulance and tow truck, press the wheel center.
+
+*Screenshot. Skateboard in first person.*
+
+### Skateboard
+
+Look down during a delivery. Your feet stay planted on the yellow deck while your free hand carries the pizza.
+
+### Getting off safely
+
+Press B to close the pointer and keep riding. Select a hand to dismount. Getting off the skateboard during a delivery cancels the pizza run.
 
 ## Pepper’s pizza run
 

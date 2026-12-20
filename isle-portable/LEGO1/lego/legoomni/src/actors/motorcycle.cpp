@@ -16,6 +16,8 @@
 #include "mxtransitionmanager.h"
 #include "mxvariabletable.h"
 
+#include <SDL3/SDL_properties.h>
+#include <SDL3/SDL_stdinc.h>
 #include <stdio.h>
 
 DECOMP_SIZE_ASSERT(Motocycle, 0x16c)
@@ -27,6 +29,16 @@ const char* g_varMOTOSPEED = "motoSPEED";
 // GLOBAL: LEGO1 0x100f3998
 // STRING: LEGO1 0x100f397c
 const char* g_varMOTOFUEL = "motoFUEL";
+
+// Use the same live values as the game's meter presenters. Wheel motion
+// retains direction even though the speedometer reads absolute speed.
+static void PublishMotoMeters(float velocity, float speed, float fuel)
+{
+	const auto props = SDL_GetGlobalProperties();
+	SDL_SetFloatProperty(props, "moto.roll", velocity);
+	SDL_SetFloatProperty(props, "moto.speed", SDL_clamp(speed, 0.f, 1.f));
+	SDL_SetFloatProperty(props, "moto.fuel", SDL_clamp(fuel, 0.f, 1.f));
+}
 
 // FUNCTION: LEGO1 0x100357b0
 Motocycle::Motocycle()
@@ -65,10 +77,10 @@ void Motocycle::Animate(float p_time)
 
 	if (UserActor() == this) {
 		char buf[200];
-		float speed = abs(m_worldSpeed);
-		float maxLinearVel = NavController()->GetMaxLinearVel();
+		const float maxLinearVel = NavController()->GetMaxLinearVel();
+		const float speed = maxLinearVel > 0.f ? SDL_fabsf(m_worldSpeed) / maxLinearVel : 0.f;
 
-		sprintf(buf, "%g", speed / maxLinearVel);
+		sprintf(buf, "%g", speed);
 		VariableTable()->SetVariable(g_varMOTOSPEED, buf);
 
 		m_fuel += (p_time - m_time) * -3.333333333e-06f;
@@ -78,6 +90,7 @@ void Motocycle::Animate(float p_time)
 
 		m_time = p_time;
 
+		PublishMotoMeters(m_worldSpeed, speed, m_fuel);
 		sprintf(buf, "%g", m_fuel);
 		VariableTable()->SetVariable(g_varMOTOFUEL, buf);
 	}
@@ -117,6 +130,7 @@ MxLong Motocycle::HandleClick()
 	m_time = Timer()->GetTime();
 
 	Enter();
+	PublishMotoMeters(0.f, 0.f, m_fuel);
 	InvokeAction(Extra::ActionType::e_start, *g_isleScript, IsleScript::c_MotoBikeDashboard, NULL);
 	GetCurrentAction().SetObjectId(-1);
 

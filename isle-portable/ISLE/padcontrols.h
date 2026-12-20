@@ -28,6 +28,17 @@ struct Motion {
     float cursorX = 0, cursorY = 0;
 };
 
+// Fixed rooms retain the game's original interaction plane. The live world
+// fills the whole display, including logical coordinates outside that plane.
+inline void ClampPointer(float& x, float& y, int width, int height)
+{
+    if (width <= 0 || height <= 0) { width = 640; height = 480; }
+    const float scale = SDL_min(width / 640.f, height / 480.f);
+    const float halfW = width / (2.f * scale), halfH = height / (2.f * scale);
+    x = SDL_clamp(x, 320.f - halfW, 319.f + halfW);
+    y = SDL_clamp(y, 240.f - halfH, 239.f + halfH);
+}
+
 enum class Action { None, Press, Release, MenuBack, Back, Skip, Pause, Map, Level };
 enum class PointerArt { Hidden, Standard, Locked };
 
@@ -54,6 +65,7 @@ struct Controls {
     Uint64 northStart = 0;
 
     bool Pointer() const { return !playing || manual; }
+    bool Aiming() const { return id && !Pointer(); }
     bool Held() const { return heldA || heldTrigger; }
     bool ObjectiveHeld(Uint64 now) const { return northDown && now >= northStart && now - northStart >= holdMs; }
 
@@ -64,11 +76,13 @@ struct Controls {
         return speaking && blocked ? PointerArt::Locked : PointerArt::Standard;
     }
 
-    void Context(bool live)
+    void Context(bool live, bool adoptPointer = false)
     {
         if (playing != live) {
             playing = live;
-            manual = false;
+            // A as the first pad input can be a click on a visible mouse
+            // pointer. Don't replace that pointer with the center first.
+            manual = live && adoptPointer;
             northDown = false;
         }
     }

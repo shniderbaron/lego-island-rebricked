@@ -803,9 +803,8 @@ Ray BuildPickingRay(
 	float y,
 	int width,
 	int height,
-	IDirect3DRMFrame* camera,
+	const D3DRMMATRIX4D& view,
 	float front,
-	float back,
 	float field,
 	float aspect
 )
@@ -818,13 +817,12 @@ Ray BuildPickingRay(
 	// Ray in view space at near plane:
 	D3DVECTOR rayDirView = {nx / f, ny / (f * aspect), 1.0f};
 
-	// Normalize ray direction
-	float len = sqrt(DotProduct(rayDirView, rayDirView));
-	rayDirView = Normalize(rayDirView);
-
-	// Compute camera world matrix and invert it to get view->world
+	// RenderScene adds free-look and track pitch after reading the camera frame.
+	// Invert that same view so the hit test follows the picture, including
+	// when aiming above or below the horizon. Input is already in 640x480
+	// logical coordinates, so don't apply the widescreen offset twice.
 	D3DRMMATRIX4D cameraWorld;
-	ComputeFrameWorldMatrix(camera, cameraWorld);
+	D3DRMMatrixInvertOrthogonal(cameraWorld, view);
 
 	// Transform ray origin (camera position) and direction to world space
 	D3DVECTOR rayOriginWorld = {cameraWorld[3][0], cameraWorld[3][1], cameraWorld[3][2]};
@@ -835,10 +833,7 @@ Ray BuildPickingRay(
 		rayDirView.x * cameraWorld[0][2] + rayDirView.y * cameraWorld[1][2] + rayDirView.z * cameraWorld[2][2]
 	};
 
-	len = sqrt(rayDirWorld.x * rayDirWorld.x + rayDirWorld.y * rayDirWorld.y + rayDirWorld.z * rayDirWorld.z);
-	rayDirWorld = Normalize(rayDirWorld);
-
-	return Ray{rayOriginWorld, rayDirWorld};
+	return Ray{rayOriginWorld, Normalize(rayDirWorld)};
 }
 
 bool RayIntersectsTriangle(
@@ -888,6 +883,7 @@ bool RayIntersectsMeshTriangles(
 )
 {
 	DWORD groupCount = mesh.GetGroupCount();
+	bool hit = false;
 	for (DWORD gi = 0; gi < groupCount; ++gi) {
 		const MeshGroup& meshGroup = mesh.GetGroup(gi);
 
@@ -905,15 +901,14 @@ bool RayIntersectsMeshTriangles(
 			}
 
 			float dist;
-			if (RayIntersectsTriangle(ray, tri[0], tri[1], tri[2], dist)) {
-				if (dist < outDistance) {
-					outDistance = dist;
-				}
-				return true;
+			// A mesh can have a rear face before its front face in index order.
+			if (RayIntersectsTriangle(ray, tri[0], tri[1], tri[2], dist) && dist < outDistance) {
+				outDistance = dist;
+				hit = true;
 			}
 		}
 	}
-	return false;
+	return hit;
 }
 
 inline D3DVECTOR TransformVector(const D3DRMMATRIX4D& mat, const D3DVECTOR& vec)
@@ -966,9 +961,8 @@ HRESULT Direct3DRMViewportImpl::Pick(float x, float y, LPDIRECT3DRMPICKEDARRAY* 
 		y,
 		m_virtualWidth,
 		m_virtualHeight,
-		m_camera,
+		m_viewMatrix,
 		m_front,
-		m_back,
 		m_field,
 		(float) m_virtualWidth / (float) m_virtualHeight
 	);

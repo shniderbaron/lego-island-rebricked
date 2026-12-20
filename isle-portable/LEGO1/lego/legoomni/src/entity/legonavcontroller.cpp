@@ -1461,6 +1461,7 @@ MxBool LegoNavController::CalculateNewPosDir(
     degrees+=step;
     SDL_SetFloatProperty(props,"control.steer",SDL_clamp(m_targetRotationalVel/SDL_max(.01f,m_maxRotationalVel)+step*.178f,-1.f,1.f));
     SDL_SetFloatProperty(props,"control.gas",SDL_clamp(m_targetLinearVel/SDL_max(m_maxLinearVel,.01f),0.f,1.f));
+    SDL_SetFloatProperty(props,"control.velocity",m_linearVel);
     SDL_SetFloatProperty(props,"control.travel",SDL_clamp(SDL_fabsf(m_linearVel)/SDL_max(m_maxLinearVel,.01f),0.f,1.f));
 	if (rotatedY || degrees != 0.0f || travel != 0.0f || (Abs(m_rotationalVel) > m_zeroThreshold) || (Abs(m_linearVel) > m_zeroThreshold)) {
 		float rot_mat[3][3];
@@ -1546,8 +1547,8 @@ MxBool LegoNavController::CalculateNewPosDir(
        !SDL_GetBooleanProperty(props,"isle.race",false)){
         auto* fleet=static_cast<Town::Fleet*>(SDL_GetPointerProperty(props,"town.traffic",nullptr));
         int pilot=int(SDL_GetNumberProperty(props,"view.cockpit",0));
-        if(fleet && (pilot==0||pilot==2))
-            fleet->slide(p_curPos[0],p_curPos[1],p_curPos[2],p_newPos[0],p_newPos[2],pilot==2?.91f:.38f);
+        if(fleet && (pilot==0 || pilot==2 || pilot==4 || pilot==5))
+            fleet->slide(p_curPos[0],p_curPos[1],p_curPos[2],p_newPos[0],p_newPos[2],pilot==0?.38f:.91f);
     }
     if(changed && SDL_GetNumberProperty(props,"view.cockpit",0)==1 &&
        !SDL_GetBooleanProperty(props,"isle.race",false) && p_curPos[1]<.2f){

@@ -5,6 +5,7 @@
 #include "legocameracontroller.h"
 #include "legocontrolmanager.h"
 #include "legomain.h"
+#include "legopathactor.h"
 #include "legoutils.h"
 #include "legovideomanager.h"
 #include "legoworld.h"
@@ -348,6 +349,29 @@ void LegoInputManager::ProcessEvents()
 			break;
 		}
 	}
+}
+
+// Read-only counterpart of the presenter / ROI tests below. Never call
+// Notify to test a target: that could start a mission or change the world.
+bool LegoInputManager::CanClickAt(MxLong x, MxLong y) const
+{
+	if (m_inputProcessingDisabled || m_buttonDownAsSpace || m_shiftDrag || m_dragging ||
+		!m_controlManager || Lego()->IsPaused()) return false;
+	auto* presenter = VideoManager()->GetPresenterAt(x, y);
+	if (presenter && presenter->GetDisplayZ() < 0 && m_controlManager->GetControlAt(x, y, true)) return true;
+	auto* hit = PickROI(x, y);
+	if (!hit) return presenter && presenter->GetDisplayZ() >= 0 && m_controlManager->GetControlAt(x, y, true);
+	if (!hit->GetVisibility()) return false;
+	while (hit->GetParentROI()) hit = static_cast<LegoROI*>(hit->GetParentROI());
+	auto* entity = hit->GetEntity();
+	if (!entity || entity == UserActor() || entity->IsInteraction(LegoEntity::c_disabled)) return false;
+	if (entity->IsA("BumpBouy")) return UserActor() && UserActor()->IsA("Jetski");
+	// Automatic scenery ROIs also have an entity but no customization or
+	// click behavior. Keep scripted doors, vehicles and special actors.
+	return entity->HasClickAction() || entity->GetType() == LegoEntity::e_actor ||
+		entity->GetType() == LegoEntity::e_plant || entity->GetType() == LegoEntity::e_building ||
+		entity->IsA("BuildingEntity") || entity->IsA("IsleActor") || entity->IsA("IslePathActor") ||
+		entity->IsA("JukeBoxEntity") || entity->IsA("Act2Brick") || entity->IsA("Act2PoliceStation");
 }
 
 // FUNCTION: LEGO1 0x1005c9c0

@@ -72,7 +72,7 @@ public:
 	void Unregister(MxCore* p_listener);
 	MxBool HandleButtonDown(LegoEventNotificationParam& p_param, MxPresenter* p_presenter);
 	void UpdateEnabledChild(MxU32 p_objectId, const char* p_atom, MxS16 p_enabledChild);
-	MxControlPresenter* GetControlAt(MxS32 p_x, MxS32 p_y);
+	MxControlPresenter* GetControlAt(MxS32 p_x, MxS32 p_y, bool p_preview = false);
 	MxBool HandleButtonDown();
 	MxBool HandleButtonUp();
 	void Notify();

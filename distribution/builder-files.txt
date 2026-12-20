@@ -69,6 +69,10 @@ skyKit.py
 foyerKit.py
 cockpits.py
 walkingRig.py
+rideModels.py
+motorcycle.py
+motorPanel.py
+roadCockpits.py
 race_console.py
 opening.py
 snapshot.py

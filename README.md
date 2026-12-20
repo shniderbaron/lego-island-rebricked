@@ -6,11 +6,17 @@
 
 ![Evening at the pizzeria](https://shniderbaron.github.io/lego-island-rebricked/assets/sunset.webp)
 
-## Garage update · v0.1.1
+## On the road · v0.1.2
+
+Look down as you steer the white police motorcycle or ring the bicycle bell. Both front forks turn with the handlebars. The buggy keeps the fender color you picked in the garage, and its red handlebar steers both front wheels. The ambulance and tow truck each have their own steering wheel, instruments and horn. On Pepper’s skateboard, your feet stay planted on the forward-facing deck.
+
+**Playing with a controller?** Aim at an object and press **A** when the cyan dot appears. Tap **Y** to point at a dashboard control, then press **A**. **B** closes the pointer. Clicking a hand can end your ride or delivery.
+
+### Garage update · v0.1.1
 
 The garage now builds its parked buggy and the silver sign above the door from the assembled model on your disc. The revised bay also includes a recessed shutter, a lamp, and a new hill-climb miniature on the calendar. The score room has updated kit artwork and a service station with a pump island.
 
-**Upgrading from v0.1.0?** Extract the new Windows kit to a separate folder and import your game again. Setup reuses cached rooms in an existing installation. Keep your previous folder and saves.
+**Upgrading from an earlier preview?** Extract the Windows kit to a new folder and import your game again. This rebuilds the vehicle models and controls. Keep your previous folder and saves separate.
 
 ## Start here
 

@@ -915,6 +915,7 @@ void Direct3DRMSDL3GPURenderer::Clear(float r, float g, float b)
     panel=0;flightLights=0;
     SDL_memset(thrownActors,0,sizeof(thrownActors));
     bikeSubmitted[0]=bikeSubmitted[1]=false;
+    parkedMotoSubmitted[0]=parkedMotoSubmitted[1]=false;
     if (!sunPipeline && m_renderPass && vt.scale > 0.f && b > r+.15f && g > r+.09f &&
         SDL_GetFloatProperty(SDL_GetGlobalProperties(),"rebrick.time",-1.f)<0.f &&
         (SDL_GetGPUShaderFormats(m_device) & SDL_GPU_SHADERFORMAT_DXIL) &&
@@ -1033,6 +1034,7 @@ void Direct3DRMSDL3GPURenderer::SubmitDraw(
         SubmitDraw(slot,modelViewMatrix,worldMatrix,viewMatrix,normalMatrix,leg);
     }))return;
     if(!SDL_strcmp(appearance.label,"bike") && DrawBicycle(worldMatrix,viewMatrix))return;
+    if(!SDL_strcmp(appearance.label,"motobk") && DrawParkedMotorcycle(worldMatrix,viewMatrix))return;
     // Keep the native pose, picking, script visibility and animation. If
     // the kit is absent, the disc mesh remains a fully functional fallback.
     if(appearance.castReplacement){
@@ -1316,10 +1318,25 @@ void Direct3DRMSDL3GPURenderer::Flip()
         auto props=SDL_GetGlobalProperties();
         int deck=panel;
         if(SDL_GetNumberProperty(props,"view.cockpit",0)>0&&drawIsland)deck=int(SDL_GetNumberProperty(props,"view.cockpit",0));
-        if(deck || SDL_GetNumberProperty(props,"view.carry",0) ||
+        if(deck>=4 && !roadReady)deck=0;
+        if(deck || SDL_GetBooleanProperty(props,"view.cycling",false) ||
+           SDL_GetBooleanProperty(props,"view.motorcycling",false) || SDL_GetNumberProperty(props,"view.carry",0) ||
            (drawIsland&&SDL_GetFloatProperty(props,"view.pitch",0)<-.19f))PilotView(deck);
         if(!panel) previousCourse=0;
         panel=0;
+    }
+    // Draw last so a nearby handlebar cannot cover its own aiming hint.
+    // This is a color fill, never another pickable sprite.
+    if(auto probe=RoomControls::aimProbe()){
+        RoomControls::aimProbe()=nullptr;
+        if(m_renderPass && probe(320,240)){
+            auto dot=[&](int x,int y,FColor color){
+                Draw2DImage(NO_TEXTURE_ID,{}, {320-x,240-y,2*x,2*y},color);
+            };
+            const FColor edge={0.f,.16f,.27f,1.f}, cyan={.06f,.91f,1.f,1.f};
+            dot(3,2,edge); dot(2,3,edge);
+            dot(2,1,cyan); dot(1,2,cyan);
+        }
     }
     if (m_renderPass && !paintedRoom && !SDL_GetBooleanProperty(SDL_GetGlobalProperties(),"room.transition",false) && SDL_GetBooleanProperty(SDL_GetGlobalProperties(),"isle.fixed",false)) {
         const auto& vt=m_viewportTransform;
@@ -1437,6 +1454,34 @@ void Direct3DRMSDL3GPURenderer::Draw2DImage(
             // PutFrame is called only for an enabled, visible sprite. The
             // pizza can follow the ordinary board hand on the same frame.
             auto props=SDL_GetGlobalProperties();
+            // Only suppress the original presenters for complete ride kits.
+            // Older packs still need their own controls and instruments.
+            const int street=int(SDL_GetNumberProperty(props,"view.roadSprite",0));
+            if(street && roadReady && street==RoomControls::road().vehicle &&
+               !SDL_GetBooleanProperty(props,"isle.fixed",false) && SDL_GetFloatProperty(props,"rebrick.time",-1.f)<0.f)
+                return;
+            const bool moto=SDL_GetBooleanProperty(props,"view.motoSprite",false);
+            if((moto || SDL_GetBooleanProperty(props,"view.bikeSprite",false)) && !panel &&
+               SDL_GetFloatProperty(props,"rebrick.time",-1.f)<0.f && !SDL_GetBooleanProperty(props,"isle.fixed",false)){
+                const char* riding=moto?"view.motorcycling":"view.cycling";
+                if(SDL_GetBooleanProperty(props,riding,false))return;
+                const unsigned first=PlayerRigFirst+10*SDL_clamp((int)SDL_GetNumberProperty(props,"view.actor",1)-1,0,4);
+                unsigned ready=0;
+                for(const auto& a:tracks){
+                    if(!a.count)continue;
+                    if(a.mode==first)ready|=1;
+                    if(a.mode==(moto?177u:171u))ready|=a.poses[11]<0.f?2:4;
+                    if(a.mode==(moto?175u:173u))ready|=8;
+                    if(a.mode==(moto?176u:174u))ready|=16;
+                    if(moto && a.mode==178)ready|=32;
+                    if(moto && a.mode==179)ready|=64;
+                    if(moto && a.mode==181)ready|=128;
+                }
+                if(ready==(moto?255u:31u)){
+                    SDL_SetBooleanProperty(props,riding,true);
+                    return;
+                }
+            }
             const int grip=int(SDL_GetNumberProperty(props,"view.skateSprite",0));
             if(grip && !panel && SDL_GetFloatProperty(props,"rebrick.time",-1.f)<0.f &&
                !SDL_GetBooleanProperty(props,"isle.fixed",false) && !SDL_GetNumberProperty(props,"view.cockpit",0)){
@@ -1493,7 +1538,7 @@ void Direct3DRMSDL3GPURenderer::Draw2DImage(
             if(panel==3 && w==8 && h==8 && dstRect.y>=358 && dstRect.y<=369)++flightLights;
             if(flight==3 && w>=560 && h>=85 && dstRect.y>=135)panel=3;
             // Free-roam buggy and jet controls are separate presenters from the racing dashboards.
-            if((flight==1||flight==2)&&dstRect.y>=205&&dstRect.y+h>=318&&w>6&&h>5){
+            if((flight==1||(flight==2 && !roadReady))&&dstRect.y>=205&&dstRect.y+h>=318&&w>6&&h>5){
                 panel=flight;
                 return;
             }
@@ -1501,7 +1546,7 @@ void Direct3DRMSDL3GPURenderer::Draw2DImage(
             // Locator and map layers may be submitted before the background.
             const int race=int(SDL_GetNumberProperty(SDL_GetGlobalProperties(),"view.racing",0));
             const int px=expandedDstRect.x,py=expandedDstRect.y;
-            if((flight==1||flight==2)&&w==4&&h==25&&py>=400)return;
+            if((flight==1||(flight==2 && !roadReady))&&w==4&&h==25&&py>=400)return;
             if((race==1||panel==1) && (
                 (py>=180 && px>=380 && ((w==165&&h==33)||(w==172&&h==134)||(w==158&&h==34)||
                     (w>=9&&w<=12&&h>=9&&h<=12&&py<=350))) ||

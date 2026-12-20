@@ -22,6 +22,7 @@
 #include "mxtimer.h"
 #include "mxtransitionmanager.h"
 #include "mxvariabletable.h"
+#include "roadcontrols.h"
 #include "scripts.h"
 
 #include <SDL3/SDL_stdinc.h>
@@ -103,10 +104,9 @@ void Ambulance::Animate(float p_time)
 
 	if (UserActor() == this) {
 		char buf[200];
-		float speed = abs(m_worldSpeed);
-		float maxLinearVel = NavController()->GetMaxLinearVel();
+		const float speed = RoadControls::speedFraction(m_worldSpeed, NavController()->GetMaxLinearVel());
 
-		sprintf(buf, "%g", speed / maxLinearVel);
+		sprintf(buf, "%g", speed);
 		VariableTable()->SetVariable(g_varAMBULSPEED, buf);
 
 		m_fuel += (p_time - m_time) * -3.333333333e-06f;
@@ -116,6 +116,7 @@ void Ambulance::Animate(float p_time)
 
 		m_time = p_time;
 
+		RoadControls::meters(m_worldSpeed, speed, m_fuel);
 		sprintf(buf, "%g", m_fuel);
 		VariableTable()->SetVariable(g_varAMBULFUEL, buf);
 	}
@@ -405,6 +406,7 @@ MxLong Ambulance::HandleClick()
 	m_actorId = UserActor()->GetActorId();
 
 	Enter();
+	RoadControls::enter(m_fuel);
 	InvokeAction(Extra::e_start, *g_isleScript, IsleScript::c_AmbulanceDashboard, NULL);
 	ControlManager()->Register(this);
 
@@ -439,6 +441,7 @@ void Ambulance::Exit()
 // FUNCTION: LEGO1 0x10036ec0
 void Ambulance::Leave()
 {
+	RoadControls::horn(false);
 	IslePathActor::Exit();
 	CurrentWorld()->RemoveActor(this);
 	m_roi->SetVisibility(FALSE);
@@ -457,6 +460,9 @@ void Ambulance::Leave()
 MxLong Ambulance::HandleControl(LegoControlManagerNotificationParam& p_param)
 {
 	MxLong result = 0;
+	if (p_param.m_clickedObjectId == IsleScript::c_AmbulanceHorn_Ctl) {
+		RoadControls::horn(p_param.m_enabledChild == 1);
+	}
 
 	if (p_param.m_enabledChild == 1) {
 		switch (p_param.m_clickedObjectId) {
@@ -475,7 +481,7 @@ MxLong Ambulance::HandleControl(LegoControlManagerNotificationParam& p_param)
 		case IsleScript::c_AmbulanceHorn_Ctl:
 			MxSoundPresenter* presenter =
 				(MxSoundPresenter*) CurrentWorld()->Find("MxSoundPresenter", "AmbulanceHorn_Sound");
-			presenter->Enable(p_param.m_enabledChild);
+			if (presenter) presenter->Enable(p_param.m_enabledChild);
 			Extension<MultiplayerExt>::Call(MP::HandleHornPressed, (MxU32) p_param.m_clickedObjectId);
 			break;
 		}

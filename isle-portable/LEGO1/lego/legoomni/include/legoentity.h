@@ -94,6 +94,7 @@ public:
 	LegoROI* GetROI() { return m_roi; }
 
 	MxU8 GetType() { return m_type; }
+	bool HasClickAction() const { return m_actionType != Extra::e_unrecognized; }
 
 	// FUNCTION: BETA10 0x1007ff00
 	MxBool GetCameraFlag() { return m_cameraFlag; }

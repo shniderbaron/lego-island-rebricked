@@ -1,7 +1,7 @@
-LEGO Island RE-BRICKED  |  Wayfinder
-Windows preview 0.1.1
+LEGO Island RE-BRICKED  |  On the road
+Windows preview 0.1.2
 
-For the updated garage, extract this release in a new folder and import your
+For the new vehicle models, extract this release in a new folder and import your
 disc there. Keep your previous installation and its saves separate.
 
 Open Setup.exe to start in 1920 x 1080 fullscreen.
@@ -23,6 +23,13 @@ Release to fade it out. No marker appears while exploring freely.
 Tap Y to toggle the pointer. B closes that pointer. View / Back is Escape
 and can cancel your delivery. Left bumper toggles the race map.
 Hold Left Alt for quicker acceleration. See Controller.md for more.
+
+Road vehicles
+
+Aim at the cyan dot and press A to interact. Tap Y for the pointer, move
+it with a stick and press A on the bell, horn or red information button.
+Press B to close the pointer. Click the right stick to level your view.
+Clicking a hand can end the ride and cancel a delivery.
 
 Pepper's pizza
 

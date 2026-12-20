@@ -126,6 +126,7 @@ public:
 	LEGO1_EXPORT void StopAutoDragTimer();
 	void EnableInputProcessing();
 	MxBool IsPointerInputDisabled() const { return m_inputProcessingDisabled && !m_buttonDownAsSpace; }
+	bool CanClickAt(MxLong x, MxLong y) const;
 	void SetCamera(LegoCameraController* p_camera);
 	void ClearCamera();
 	void SetWorld(LegoWorld* p_world);

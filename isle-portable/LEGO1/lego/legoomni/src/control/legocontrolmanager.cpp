@@ -209,7 +209,7 @@ void LegoControlManager::UpdateEnabledChild(MxU32 p_objectId, const char* p_atom
 
 // FUNCTION: LEGO1 0x100294e0
 // FUNCTION: BETA10 0x1007c92f
-MxControlPresenter* LegoControlManager::GetControlAt(MxS32 p_x, MxS32 p_y)
+MxControlPresenter* LegoControlManager::GetControlAt(MxS32 p_x, MxS32 p_y, bool p_preview)
 {
 	if (m_presenterList) {
 		MxPresenterListCursor cursor(m_presenterList);
@@ -218,8 +218,11 @@ MxControlPresenter* LegoControlManager::GetControlAt(MxS32 p_x, MxS32 p_y)
 
 		if (presenter) {
 			while (cursor.Next(control)) {
-				if (((MxControlPresenter*) control)->CheckButtonDown(p_x, p_y, presenter)) {
-					return (MxControlPresenter*) control;
+				auto* button = static_cast<MxControlPresenter*>(control);
+				int cell = 0;
+				if (p_preview ? (button->IsEnabled() && button->PreviewHit(p_x, p_y, presenter, cell))
+				              : button->CheckButtonDown(p_x, p_y, presenter)) {
+					return button;
 				}
 			}
 		}

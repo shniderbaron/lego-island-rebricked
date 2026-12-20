@@ -1,6 +1,6 @@
 # LEGO Island RE-BRICKED | Technical guide
 
-**Unofficial fan restoration | Windows x64 | Preview v0.1.1**
+**Unofficial fan restoration | Windows x64 | Preview v0.1.2**
 
 *Screenshot. The Brickster flies the police helicopter over the hillside toward the tower.*
 
@@ -55,6 +55,38 @@ The original room logic still handles a click. The renderer projects 3D models i
 ### Racetrack   /   Sharing a shadow map
 
 Inside the tunnel, the headlamp and two nearby fires use separate 1,024-pixel regions of a 2,048-pixel shadow texture. The track and the castle draw from the same light positions. Check the road at the transition between sun and torchlight.
+
+## Inside the cockpit
+
+Turn the handlebars, look down, then try a control. The ride, gauges and click targets all respond to the same movement.
+
+*Screenshot. Buggy steering in first person.*
+
+### Buggy steering
+
+Each front tire turns around its own hub. The inner tire steers more sharply to follow the tighter curve.
+
+*Screenshot. Motorcycle fork in first person.*
+
+### Motorcycle fork
+
+The grips, hands and front wheel turn together. The camera can pitch down independently of the steering.
+
+*Screenshot. Live instruments in first person.*
+
+### Live instruments
+
+The active vehicle supplies the speed and fuel values. Watch the needle return to zero when you stop.
+
+*Screenshot. Click targets in first person.*
+
+### Click targets
+
+The renderer projects the horn, hands and information button into the current view for mouse and gamepad input.
+
+### Troubleshooting an old dashboard
+
+If you still see the old controls, install in a fresh folder and import again. This rebuilds Cast.bin with the new meshes. Keep your previous installation and saves.
 
 ## Inside the opening
 

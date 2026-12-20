@@ -36,6 +36,44 @@ struct RoomControls {
         static Grip g;
         return g;
     }
+    // Both handlebar rigs project their own grips and info switch. Only
+    // the bicycle has a bell. The mounted actor owns the action IDs.
+    struct Bicycle {
+        bool active=false, motorcycle=false;
+        Mount hands[2]{}, bell{}, lever{}, info{};
+        bool onHands(float x,float y) const {
+            return active && (hands[0].contains(x,y) || hands[1].contains(x,y));
+        }
+    };
+    static Bicycle& bicycle(){
+        static Bicycle b;
+        return b;
+    }
+    // Free-roam steering wheels share the same controls. Race dashboards
+    // have their own controls and never publish these projected targets.
+    struct Road {
+        enum { buggy=2, ambulance=4, tow=5 };
+        int vehicle=0;
+        bool active=false;
+        Mount hands[2]{}, horn{}, info{};
+        bool onHands(float x,float y) const {
+            return active && (hands[0].contains(x,y) || hands[1].contains(x,y));
+        }
+        bool contains(float x,float y) const {
+            return active && (onHands(x,y) || horn.contains(x,y) || info.contains(x,y));
+        }
+    };
+    static Road& road(){
+        static Road r;
+        return r;
+    }
+    // Installed for one frame while aiming. Probe only after projecting
+    // the current bike and skateboard into view.
+    using AimProbe = bool (*)(int,int);
+    static AimProbe& aimProbe(){
+        static AimProbe probe=nullptr;
+        return probe;
+    }
     const void* controls[400]{};
     Targets anchors{};
     Key keys[400]{};

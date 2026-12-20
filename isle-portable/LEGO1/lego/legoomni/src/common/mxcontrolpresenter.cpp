@@ -2,6 +2,9 @@
 #include <miniwin/RoomControls.h>
 
 #include "define.h"
+#include "isle_actions.h"
+#include "roadcontrols.h"
+#include "scripts.h"
 #include "legocontrolmanager.h"
 #include "legoutils.h"
 #include "realtime/matrix4d.inl.h"
@@ -98,6 +101,26 @@ MxBool MxControlPresenter::CheckButtonDown(MxS32 p_x, MxS32 p_y, MxPresenter* p_
 	if (m_style == e_map) {
 		MxStillPresenter* map = (MxStillPresenter*) m_list.front();
 		assert(map && map->IsA("MxStillPresenter"));
+
+		// Dismount controls have a single-state bitmap mask at a fixed
+		// position. Never sample that mask through the moving grips.
+		const auto& bike = RoomControls::bicycle();
+		const auto& road = RoomControls::road();
+		if ((bike.active || road.active) && m_action && g_isleScript && m_action->GetAtomId() == *g_isleScript) {
+			const auto id = m_action->GetObjectId();
+			for (const auto& binding : RoadControls::bindings) {
+				if (id != binding.armsControl) continue;
+				if (presenter != map || !binding.hit(road, binding.armsMask, float(p_x), float(p_y), false)) return FALSE;
+				m_stateOrCellIndex = 1;
+				return TRUE;
+			}
+			const bool moto = id == IsleScript::c_MotoBikeArms_Ctl;
+			if (moto || id == IsleScript::c_BikeArms_Ctl) {
+				if (moto != bike.motorcycle || presenter != map || !bike.onHands(float(p_x), float(p_y))) return FALSE;
+				m_stateOrCellIndex = 1;
+				return TRUE;
+			}
+		}
 
 		if (presenter == map || map->GetDisplayZ() < presenter->GetDisplayZ()) {
 			if (map->HasFrameBitmapOrAlpha()) {

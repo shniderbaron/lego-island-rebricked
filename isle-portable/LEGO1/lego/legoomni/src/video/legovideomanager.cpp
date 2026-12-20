@@ -6,6 +6,7 @@
 #include "scripts.h"
 #include "legocharactermanager.h"
 #include "legopathactor.h"
+#include "roadcontrols.h"
 #include <miniwin/TownTraffic.h>
 #include <miniwin/RoomControls.h>
 #include "legocontrolmanager.h"
@@ -336,11 +337,19 @@ MxResult LegoVideoManager::Tickle()
 {
     // The fixed lens keeps the 640 x 480 interaction plane of the room.
     bool fixedFrame = false;
+    RoomControls::aimProbe()=nullptr;
     auto gameProps=SDL_GetGlobalProperties();
     SDL_SetNumberProperty(gameProps,"objective.stage",0);
     // The viewmodel is fed only by active presenters on this frame.
     // No action or control is disabled, including the skateboard exit.
     RoomControls::skating()={};
+    RoomControls::bicycle()={};
+    RoomControls::bicycle().motorcycle=UserActor() && UserActor()->IsA("Motorcycle");
+    auto& road=RoomControls::road();
+    road={};
+    SDL_SetBooleanProperty(gameProps,"view.cycling",false);
+    SDL_SetBooleanProperty(gameProps,"view.motorcycling",false);
+    SDL_SetBooleanProperty(gameProps,"view.skating",UserActor() && UserActor()->IsA("SkateBoard"));
     SDL_SetNumberProperty(gameProps,"view.carry",0);
     SDL_SetBooleanProperty(gameProps,"view.heldDrawn",false);
     int cockpit=0;
@@ -350,7 +359,13 @@ MxResult LegoVideoManager::Tickle()
            area==LegoGameState::e_helicopterLandedAct3 || area==LegoGameState::e_helicopterTakenOffAct3 ||
            area==LegoGameState::e_copter)cockpit=3;
         if(area==LegoGameState::e_jetski)cockpit=1;
-        if(area==LegoGameState::e_dunecar)cockpit=2;
+        // A mission can change areas while the driver stays seated. The
+        // mounted actor is authoritative, including a hooked-up tow truck.
+        auto* driver=UserActor();
+        if(driver && driver->IsA("DuneBuggy"))road.vehicle=RoomControls::Road::buggy;
+        else if(driver && driver->IsA("Ambulance"))road.vehicle=RoomControls::Road::ambulance;
+        else if(driver && driver->IsA("TowTrack"))road.vehicle=RoomControls::Road::tow;
+        if(road.vehicle)cockpit=road.vehicle;
         SDL_SetNumberProperty(gameProps,"view.actor",GameState()->GetActorId());
     }
     SDL_SetNumberProperty(gameProps,"view.cockpit",cockpit);
@@ -469,15 +484,37 @@ MxResult LegoVideoManager::Tickle()
             if(decorate)SDL_SetNumberProperty(gameProps,"isle.room",room);
             auto* action=p->GetAction();
             int grip=0;
+            bool bike=false, moto=false;
+            const RoadControls::Binding* roadSprite=nullptr;
             if(!room && !m_mode2d && action && g_isleScript && action->GetAtomId()==*g_isleScript){
+                if(road.vehicle)roadSprite=RoadControls::sprite(action->GetObjectId());
                 switch(action->GetObjectId()){
+                case IsleScript::c_BikeDashboard_Bitmap:
+                case IsleScript::c_BikeArms_Mask_Bitmap:
+                case IsleScript::c_BikeHornUp_Bitmap:
+                case IsleScript::c_BikeHornDown:
+                case IsleScript::c_BikeHornDown_Bitmap:
+                case IsleScript::c_BikeInfoUp_Bitmap:
+                case IsleScript::c_BikeInfoDown_Bitmap: bike=true;break;
+                case IsleScript::c_MotoBikeDashboard_Bitmap:
+                case IsleScript::c_MotoBikeArms_Mask_Bitmap:
+                case IsleScript::c_MotoBikeInfoUp_Bitmap:
+                case IsleScript::c_MotoBikeInfoDown_Bitmap:
+                case IsleScript::c_MotoBikeSpeedMeter:
+                case IsleScript::c_MotoBikeFuelMeter: moto=true;break;
                 case IsleScript::c_SkatePizza_Bitmap: grip=1;break;
                 case IsleScript::c_SkateArms_Mask_Bitmap_236:
                 case IsleScript::c_SkateArms_Mask_Bitmap_237: grip=2;break;
                 }
             }
             if(grip)SDL_SetNumberProperty(gameProps,"view.skateSprite",grip);
+            if(bike)SDL_SetBooleanProperty(gameProps,"view.bikeSprite",true);
+            if(moto)SDL_SetBooleanProperty(gameProps,"view.motoSprite",true);
+            if(roadSprite)SDL_SetNumberProperty(gameProps,"view.roadSprite",roadSprite->vehicle);
             p->PutData();
+            if(roadSprite)SDL_ClearProperty(gameProps,"view.roadSprite");
+            if(moto)SDL_ClearProperty(gameProps,"view.motoSprite");
+            if(bike)SDL_ClearProperty(gameProps,"view.bikeSprite");
             if(grip)SDL_ClearProperty(gameProps,"view.skateSprite");
             if(decorate)SDL_SetNumberProperty(gameProps,"isle.room",0);
             if(room)SDL_ClearProperty(gameProps,"room.frame");
@@ -556,6 +593,18 @@ MxResult LegoVideoManager::Tickle()
         // Publish only after the complete room has rendered, including its
         // negative-Z presenters. Never preserve switches across scenes.
         RoomControls::live()=controls.anchors;
+        // The steering and body rigs project their controls later, in Flip.
+        // Defer the read-only query until those hit areas are current.
+        if (m_render3d && !m_mode2d && !fixedFrame && !lookout && !m_fullScreenMovie &&
+            SDL_GetBooleanProperty(gameProps,"pad.aim",false) &&
+            !SDL_GetBooleanProperty(gameProps,"room.transition",false) &&
+            !SDL_GetBooleanProperty(gameProps,"view.directed",false) &&
+            SDL_GetFloatProperty(gameProps,"rebrick.time",-1.f)<0.f &&
+            SDL_GetFloatProperty(gameProps,"brand.time",-1.f)<0.f) {
+            RoomControls::aimProbe()=[](int x, int y) {
+                return InputManager() && InputManager()->CanClickAt(x,y);
+            };
+        }
 		if (m_drawCursor) {
 			DrawCursor();
 		}
@@ -749,11 +798,44 @@ MxPresenter* LegoVideoManager::GetPresenterAt(MxS32 p_x, MxS32 p_y)
 	MxPresenterListCursor cursor(m_presenters);
 	MxPresenter* presenter;
 
+    const auto& bike=RoomControls::bicycle();
+    const auto& road=RoomControls::road();
     const auto& grip=RoomControls::skating();
     const bool inHand=grip.contains(float(p_x),float(p_y));
 	while (cursor.Prev(presenter)) {
         // Route the actual molded hand to the original button. The old
         // bitmap masks must not catch clicks through empty background.
+        if(road.active && presenter->GetAction() && g_isleScript &&
+           presenter->GetAction()->GetAtomId()==*g_isleScript){
+            const int id=presenter->GetAction()->GetObjectId();
+            if(auto* binding=RoadControls::sprite(id)){
+                if(binding->hit(road,id,float(p_x),float(p_y),presenter->IsEnabled()))return presenter;
+                continue;
+            }
+        }
+        if(bike.active && presenter->GetAction() && g_isleScript &&
+           presenter->GetAction()->GetAtomId()==*g_isleScript){
+            const auto id=presenter->GetAction()->GetObjectId();
+            // Meters are readouts only. Never block a world click or a
+            // foreground switch with a retired dashboard or gauge bitmap.
+            if(id==IsleScript::c_BikeDashboard_Bitmap || id==IsleScript::c_MotoBikeDashboard_Bitmap ||
+               id==IsleScript::c_MotoBikeSpeedMeter || id==IsleScript::c_MotoBikeFuelMeter)continue;
+            const bool moto=id>=IsleScript::c_MotoBikeArms_Mask_Bitmap && id<=IsleScript::c_MotoBikeInfoDown_Bitmap;
+            if(moto || (id>=IsleScript::c_BikeArms_Mask_Bitmap && id<=IsleScript::c_BikeInfoDown_Bitmap)){
+                if(moto!=bike.motorcycle)continue;
+                const float x=float(p_x),y=float(p_y);
+                // The idle Style:Map child is deliberately disabled. It
+                // carries the dismount action, not a visible bitmap.
+                if(id==IsleScript::c_BikeArms_Mask_Bitmap || id==IsleScript::c_MotoBikeArms_Mask_Bitmap){
+                    if(bike.onHands(x,y))return presenter;
+                    continue;
+                }
+                const bool hit=(moto || id>=IsleScript::c_BikeInfoUp_Bitmap) ? bike.info.contains(x,y) :
+                    bike.bell.contains(x,y)||bike.lever.contains(x,y);
+                if(hit && presenter->IsEnabled())return presenter;
+                continue;
+            }
+        }
         if(grip.palm.rx>0.f && presenter->GetAction() && g_isleScript &&
            presenter->GetAction()->GetAtomId()==*g_isleScript){
             auto id=presenter->GetAction()->GetObjectId();

@@ -244,7 +244,7 @@ def detail_stunts(parts3,motion,act,E,ground,path):
     parts3('froth',lambda b,s,c,r:(b('f1fcff',(0,0,0),(.205,.131,.294)),s('ffffff',(0,.065,0),.055,N=9)))
 
 
-def bicycle():
+def bicycle(controls=None):
     """One molded red bicycle for the collectible and both animated riders.
 
     X follows the axles, -Z points forward. Keep the native wheelbase, ground
@@ -252,7 +252,10 @@ def bicycle():
     """
     from collections import defaultdict
     from scenery import aim, norm, X, Y, Z
-    groups=defaultdict(list)
+    # The world copy remains one draw group. Only the rider needs the
+    # front end in its own buffer, rotated about the inclined steering stem.
+    frame=groups=defaultdict(list)
+    steering=defaultdict(list) if controls else frame
     red,redShade,redLip='f31922','98101a','ff3630'
     black,silver,chrome='171820','b6c3ca','ecf3f4'
 
@@ -349,6 +352,7 @@ def bicycle():
     tube(redShade,point(.823,.849),point(.823,.852),.058,.05)
     # Handlebar curves back towards the grips. Add the socket and grooved
     # transparent-yellow headlight fitted to the reference's steering tube.
+    groups=steering
     tube(red,point(-.504,.758),point(-.357,1.158),.068)
     tube(red,point(-.405,1.136),point(-.277,1.136),.067)
     for s in [-1,1]:
@@ -362,21 +366,32 @@ def bicycle():
     tube('fff99d',lamp-.266*Z,lamp-.270*Z,.046,.05)
 
     # Paired forks, raised axle sockets, chain stays and low one-piece stand.
+    groups=frame
     tube(red,point(.012,.245,-.116),point(.012,.245,.116),.094,.21)
     tube(red,point(.012,.236),point(.081,.044),.048)
     tube(red,point(-.042,.033),point(.244,.033),.032,.91,24,1.85)
+    groups=steering
     tube(red,point(-.487,.82,-.089),point(-.487,.82,.089),.062)
     for s in [-1,1]:
         x=.087*s
         hubF=point(front,.35,x);hubR=point(rear,.35,x)
+        groups=steering
         tube(red,hubF,point(-.487,.82,x),.052)
+        groups=frame
         tube(red,hubR,point(.426,.795,x),.052)
         tube(red,hubR,point(.012,.245,x),.052)
-        for hub in (hubF,hubR):
+        for hub,groups in ((hubF,steering),(hubR,frame)):
             lathe(red,hub,s*X,[(-.033,.002),(-.033,.066),(-.025,.076),(.035,.076),
                   (.049,.07),(.052,.059),(.052,.037),(.049,.032),(.045,.03),(.036,.03)],32)
             tube(redShade,hub+s*.032*X,hub+s*.038*X,.033,.06)
             tube(redLip,hub+s*.035*X,hub+s*.045*X,.018,.27)
+    if controls:
+        groups=frame
+        finish('~rideFrame')
+        groups=steering
+        controls(tube,lathe)
+        finish('~rideFork')
+        return
     finish('~bike')
 
     # A continuous 80-sector tire with a narrow raised center tread, two

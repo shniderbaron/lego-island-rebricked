@@ -707,6 +707,7 @@ void PadReset()
     if (!pad.id) return;
     PadButton(false);
     auto p = SDL_GetGlobalProperties();
+    SDL_SetBooleanProperty(p, "pad.aim", false);
     SDL_SetNumberProperty(p, "pad.x", 50);
     SDL_SetNumberProperty(p, "pad.y", 50);
     SDL_SetBooleanProperty(p, "pad.stop", true);
@@ -717,8 +718,9 @@ void PadReset()
 
 void PadCursor(float x, float y, bool force = false)
 {
-    x = SDL_clamp(x, 0.f, 639.f);
-    y = SDL_clamp(y, 0.f, 479.f);
+    int width = 640, height = 480;
+    if (pad.playing && pad.Pointer()) SDL_GetWindowSizeInPixels(window, &width, &height);
+    IslandPad::ClampPointer(x, y, width, height);
     const bool changed = int(x) != int(g_lastMouseX) || int(y) != int(g_lastMouseY);
     g_lastMouseX = x;
     g_lastMouseY = y;
@@ -737,10 +739,10 @@ void PadCursor(float x, float y, bool force = false)
     }
 }
 
-void PadContext()
+void PadContext(bool adoptPointer = false)
 {
     const bool previous = pad.playing;
-    pad.Context(PadPlaying());
+    pad.Context(PadPlaying(), adoptPointer);
     if (pad.playing != previous) {
         PadButton(false);
         SDL_SetFloatProperty(SDL_GetGlobalProperties(), "view.dx", 0);
@@ -795,6 +797,10 @@ bool PadEvent(SDL_Event* event)
     if (axis && (event->gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER ||
         (pad.id != id && SDL_abs(int(event->gaxis.value)) < 6000))) return true;
     if (id != pad.id && event->type == SDL_EVENT_GAMEPAD_BUTTON_UP) return true;
+    const bool adoptPointer = id != pad.id && SDL_CursorVisible() &&
+        std::holds_alternative<LegoInputManager::SDL_MouseID_v>(InputManager()->GetLastInputMethod()) &&
+        (axis ? event->gaxis.axis == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER :
+                event->gbutton.button == GetGamepadClickButton(id));
     if (id != pad.id) {
         if (g_mousedown && !padDown) return true;
         PadReset();
@@ -810,7 +816,7 @@ bool PadEvent(SDL_Event* event)
         if (VideoManager()) VideoManager()->SetCursorBitmap(NULL);
     }
     InputManager()->UpdateLastInputMethod(event);
-    PadContext();
+    PadContext(adoptPointer);
     if (axis && event->gaxis.axis != SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) return true;
     const bool pointer = pad.Pointer();
     const auto action = axis ? pad.Trigger(event->gaxis.value) :
@@ -827,7 +833,14 @@ bool PadEvent(SDL_Event* event)
     SDL_Keycode key = 0;
     using IslandPad::Action;
     switch (action) {
-    case Action::Press: PadButton(true); break;
+    case Action::Press:
+        // The game picks the world on button UP. In free look the camera
+        // can travel a long way between press and release, even with a
+        // stationary pointer. Send both edges on the aimed frame. Pointer
+        // mode still holds the button for building, dragging and switches.
+        PadButton(true);
+        if (pad.Aiming()) PadButton(false);
+        break;
     case Action::Release: PadButton(false); break;
     case Action::MenuBack:
         if (SDL_GetBooleanProperty(props, "isle.fixed", false) &&
@@ -873,6 +886,7 @@ void PadFrame(Uint64 now, float sensitivity)
     SyncObjective();
     auto motion = pad.Sample(device, dt, sensitivity);
     auto p = SDL_GetGlobalProperties();
+    SDL_SetBooleanProperty(p, "pad.aim", pad.Aiming());
     SDL_SetNumberProperty(p, "pad.x", motion.moveX);
     SDL_SetNumberProperty(p, "pad.y", motion.moveY);
     if (motion.cursorX || motion.cursorY) PadCursor(g_lastMouseX + motion.cursorX, g_lastMouseY + motion.cursorY);

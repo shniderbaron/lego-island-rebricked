@@ -119,6 +119,13 @@ def island():
     for n,l,h in [('haus1',14.09,16.91),('store',22.8,26.69),('post',22.39,26.18)]:
         assembly(n,l,h,times,moving.get(n))
     detail_stunts(parts3,motion,act,E,ground,path)
+    from rideModels import register as ride_models
+    ride_models()
+    import motorcycle, motorPanel
+    motorcycle.register()
+    motorPanel.register(parts3)
+    import roadCockpits
+    roadCockpits.register()
     for j in range(16):
         x=-65+8*rng.random();z=-42.9-rng.random()*1.82
         if hypot(x+64.19,z+43.44)<1.18:continue

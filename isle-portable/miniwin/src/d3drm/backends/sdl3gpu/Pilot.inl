@@ -8,11 +8,13 @@ static constexpr unsigned PlayerRigFirst=300;
 static Uint32 VisibleMeshIndices(const SDL3MeshCache& cache,const Appearance& app,bool outside,bool race)
 {
     Uint32 n=static_cast<Uint32>(cache.indexCount);
-    // The original shirt includes a neck post under the head. In the
-    // headless player pass only, omit those last six sides and cap.
+    // Omit only the neck post in the headless pass. The disc has both
+    // the older low-detail shirt and a five-sided post on the high LOD.
     if(app.finish==40 && !SDL_strcmp(app.label,"~viewshirt") && cache.meshGroup){
         const auto& g=*cache.meshGroup;
-        if(g.vertices.size()==22 && n==g.indices.size() && (n==60 || n==45)){
+        const auto nv=g.vertices.size();
+        if(n==g.indices.size() && ((nv==22 && (n==60 || n==45)) ||
+            (nv==38 && n==120) || (nv==35 && n==84))){
             const auto post=[&](unsigned i){return g.vertices[g.indices[i]].position.y>.70f;};
             while(n>=3 && (post(n-3)||post(n-2)||post(n-1)))n-=3;
         }
@@ -94,8 +96,13 @@ void Direct3DRMSDL3GPURenderer::PilotView(int deck)
     SDL_BindGPUGraphicsPipeline(m_renderPass,m_opaquePipeline);
     D3DRMMATRIX4D id={{1,0,0,0},{0,1,0,0},{0,0,1,0},{0,0,0,1}};
     const int carry=deck?0:int(SDL_GetNumberProperty(props,"view.carry",0));
-    float lens=deck?1.65f:carry?1.32f:1.38f;
-    if(deck==1||deck==2)lens=SDL_min(lens,.954f*float(m_width)/float(m_height));
+    const bool motorcycle=!deck && SDL_GetBooleanProperty(props,"view.motorcycling",false);
+    const bool cycling=motorcycle || (!deck && SDL_GetBooleanProperty(props,"view.cycling",false));
+    const bool skating=!deck && SDL_GetBooleanProperty(props,"view.skating",false);
+    const bool roadRide=roadReady && deck>0 && deck==RoomControls::road().vehicle;
+    float lens=roadRide?1.232f:deck?1.65f:motorcycle?1.18f:cycling?1.26f:carry?1.32f:1.38f;
+    if(roadRide)lens=SDL_min(lens,.915f*float(m_width)/float(m_height));
+    else if(deck==1||deck==2)lens=SDL_min(lens,.954f*float(m_width)/float(m_height));
     D3DRMMATRIX4D pr={{SDL_min(1.09f,lens*float(m_height)/float(m_width)),0,0,0},{0,lens,0,0},{0,0,-.002004f,1},{0,0,.02004f,0}};
     memcpy(m_uniforms.projection,pr,sizeof(pr));
     Uint64 ticks=SDL_GetTicks();
@@ -132,6 +139,10 @@ void Direct3DRMSDL3GPURenderer::PilotView(int deck)
         for(unsigned k=a.first;k<a.first+a.count;k++){
             auto& part=parts[k];
             auto app=part.app;
+            if(a.mode==200 && !SDL_strcmp(app.paint,"garagePaint")){
+                const auto rgb=Uint32(SDL_GetNumberProperty(props,"view.roadPaint",0xcb1220));
+                app.color.r=Uint8(rgb>>16);app.color.g=Uint8(rgb>>8);app.color.b=Uint8(rgb);
+            }
             auto c=app.color;
             bool glowing=(c.g>226 && c.r<140 && c.b>145)||(c.r==255 && c.g>=233 && c.b<190);
             app.finish=(glowing||a.mode==166||a.mode==167)?41:40;
@@ -159,12 +170,12 @@ void Direct3DRMSDL3GPURenderer::PilotView(int deck)
             break;
         }
     };
-    if(!deck){
+    if(!deck || roadRide){
         const float aim=-SDL_GetFloatProperty(props,"view.pitch",0);
         // Looking up keeps the item at the lower edge of the frame. For a
         // nod, let the viewmodel eye travel on an arc around the shoulders.
         // This changes only the lens for the figure, never the world camera.
-        const float down=carry?SDL_max(0.f,aim):aim;
+        const float down=(carry||cycling||roadRide)?SDL_max(0.f,aim):aim;
         const int actor=SDL_clamp((int)SDL_GetNumberProperty(props,"view.actor",1)-1,0,4);
         const float sy=SDL_sinf(down),cy=SDL_cosf(down);
         // Use the same bind pose as the outdoor figures. Pitch the upper
@@ -180,11 +191,17 @@ void Direct3DRMSDL3GPURenderer::PilotView(int deck)
             bind[j][3][3]=1;
         }
         if(!bone[0])return;
-        auto swing=[&](D3DRMMATRIX4D m,int pivot,float angle){
-            pose(m,0,0,0,0,angle,0);
+        auto swing=[&](D3DRMMATRIX4D m,int pivot,float angle,float roll=0.f){
+            pose(m,0,0,0,roll,angle,0);
             const auto& origin=bind[pivot][3];
             for(int i=0;i<3;i++)
                 m[3][i]=origin[i]-origin[0]*m[0][i]-origin[1]*m[1][i]-origin[2]*m[2][i];
+        };
+        auto body=[&](int j,const D3DRMMATRIX4D& parent){
+            if(!bone[j])return;
+            D3DRMMATRIX4D model;
+            D3DRMMatrixMultiply(model,bind[j],parent);
+            submit(*bone[j],model);
         };
         // Let the eye travel forward on the last part of the nod. Keep both
         // arms, belt and torso on the same hinge, with an uninterrupted stride.
@@ -192,17 +209,42 @@ void Direct3DRMSDL3GPURenderer::PilotView(int deck)
         const float bow=nod*nod*(3.f-2.f*nod);
         const float follow=SDL_clamp((down+.125f)/1.44f,0.f,1.f);
         const float reach=follow*follow*(3.f-2.f*follow);
+        // Project actual attachments through this same isolated lens into
+        // the virtual coordinates consumed by the game's control manager.
+        auto project=[&](const D3DRMMATRIX4D& m,float x,float y,float z,float radius){
+            const auto& vt=m_viewportTransform;
+            RoomControls::Mount p{};
+            float point[3];
+            for(int k=0;k<3;k++)point[k]=m[3][k]+x*m[0][k]+y*m[1][k]+z*m[2][k];
+            if(point[2]>.02f && vt.scale>0.f){
+                float w=.5f*float(m_width),h=.5f*float(m_height);
+                p.x=(w*(1.f+pr[0][0]*point[0]/point[2])-vt.offsetX)/vt.scale;
+                p.y=(h*(1.f-pr[1][1]*point[1]/point[2])-vt.offsetY)/vt.scale;
+                p.rx=w*pr[0][0]*radius/(point[2]*vt.scale);
+                p.ry=h*pr[1][1]*radius/(point[2]*vt.scale);
+            }
+            return p;
+        };
+#include "Grip.inl"
+        if(roadRide){
+#include "RoadRide.inl"
+            return;
+        }
+        if(cycling){
+#include "Riding.inl"
+            return;
+        }
         const float eye=1.58f,lead=carry?-.400f+.749f*reach:.198f+.098f*bow;
-        const float gait=SDL_sinf(phase)*thrust;
+        const float gait=skating?0.f:SDL_sinf(phase)*thrust;
         pose(rig,0,-eye*cy-lead*sy,eye*sy-lead*cy,0,-down,3.14159265f);
         D3DRMMATRIX4D lean,upper;
         swing(lean,0,.147f+.039f*bow);
-        if(carry){
-            // Ride with the left shoulder forward, squaring up as the
-            // camera looks down. Transform the entire figure, not one arm.
+        const float stance=.34f*(1-reach)+(skating?-.19f*reach:0.f);
+        if(carry || skating){
+            // Keep the established shoulder and foot angles when carrying.
             D3DRMMATRIX4D turn,straight;
             memcpy(straight,rig,sizeof(straight));
-            pose(turn,0,0,0,0,0,.34f*(1-reach));
+            pose(turn,0,0,0,0,0,stance);
             D3DRMMatrixMultiply(rig,turn,straight);
         }
         D3DRMMatrixMultiply(upper,lean,rig);
@@ -217,12 +259,10 @@ void Direct3DRMSDL3GPURenderer::PilotView(int deck)
                 rig[3][i]+=offset;
             }
         }
-        auto body=[&](int j,const D3DRMMATRIX4D& parent){
-            if(!bone[j])return;
-            D3DRMMATRIX4D model;
-            D3DRMMatrixMultiply(model,bind[j],parent);
-            submit(*bone[j],model);
-        };
+        // The molded deck runs along Z. Cancel the rider's yaw on the
+        // board alone so the nose always faces the direction of travel.
+        // Seat the rear stud between the shoes and clear the toes with the front stud.
+        if(skating)draw(172,.15625f*SDL_sinf(stance),-.215f,-.15625f*SDL_cosf(stance),0,0,-stance);
         body(0,upper);
         body(2,upper);
         for(int side=0;side<2;side++){
@@ -233,9 +273,9 @@ void Direct3DRMSDL3GPURenderer::PilotView(int deck)
                 // One shoulder chain all the way to the palm. Hold the
                 // elbow steady on the board, with a little suspension.
                 const bool pizza=carry==1;
-                float lift=2.27f-1.04f*down-(pizza?0.f:.09f);
+                float lift=2.27f-1.04f*down-(pizza?0.f:.09f)+(skating?.31f*reach:0.f);
                 lift+=.012f*SDL_sinf(2.65f*t)+.024f*gait-.046f*press;
-                swing(bend,5,lift);
+                swing(bend,5,lift,skating?.115f*bow:0.f);
                 D3DRMMatrixMultiply(local,bend,upper);
                 body(5,local);
                 // Roll the socket on the wrist tenon. walkingRig.py bakes
@@ -260,29 +300,17 @@ void Direct3DRMSDL3GPURenderer::PilotView(int deck)
                     D3DRMMatrixMultiply(model,tile,grip);
                     for(const auto& a:tracks)if(a.mode==154){submit(a,model);break;}
                 }
-                const auto& vt=m_viewportTransform;
-                auto project=[&](float along,float radius){
-                    RoomControls::Mount p{};
-                    float point[3];
-                    for(int k=0;k<3;++k)point[k]=hand[3][k]-along*hand[1][k];
-                    if(point[2]>.02f && vt.scale>0.f){
-                        float w=.5f*float(m_width),h=.5f*float(m_height);
-                        p.x=(w*(1.f+pr[0][0]*point[0]/point[2])-vt.offsetX)/vt.scale;
-                        p.y=(h*(1.f-pr[1][1]*point[1]/point[2])-vt.offsetY)/vt.scale;
-                        p.rx=w*pr[0][0]*radius/(point[2]*vt.scale);
-                        p.ry=h*pr[1][1]*radius/(point[2]*vt.scale);
-                    }
-                    return p;
-                };
-                RoomControls::skating()={project(.158f,.102f),project(.064f,.059f),project(0,.072f)};
+                RoomControls::skating()={project(hand,0,-.158f,0,.102f),project(hand,0,-.064f,0,.059f),
+                                         project(hand,0,0,0,.072f)};
                 SDL_SetBooleanProperty(props,"view.heldDrawn",true);
             }else{
-                swing(bend,4+side,carry?.56f+.35f*reach-.17f*step:.96f-.39f*step+.43f*press);
+                const float lift=carry?.56f+(skating?.65f:.35f)*reach-.17f*step:.96f-.39f*step+.43f*press;
+                swing(bend,4+side,lift,skating?(side?.115f:-.247f)*bow:0.f);
                 D3DRMMatrixMultiply(local,bend,upper);
                 body(4+side,local);
                 body(6+side,local);
             }
-            swing(bend,8+side,.12f+.39f*step);
+            swing(bend,8+side,skating?0.f:.12f+.39f*step);
             D3DRMMatrixMultiply(local,bend,rig);
             body(8+side,local);
         }

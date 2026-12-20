@@ -161,10 +161,14 @@ private:
     float dashProgress[3]={},dashLid=0.f,tireAngle=0.f;
     Uint32 thrownActors[2][2]{};
     bool bikeSubmitted[2]{}, bikeLocated=false;
+    bool roadReady=false;
     float bikePosition[3]{}, bikeAngle=0.f;
     bool DrawBicycle(const D3DRMMATRIX4D& world,const D3DRMMATRIX4D& view);
+    bool parkedMotoSubmitted[2]{};
+    bool DrawParkedMotorcycle(const D3DRMMATRIX4D& world,const D3DRMMATRIX4D& view);
     float stick=0,thrust=0,press=0,phase=0;
     unsigned nativeBeams=0;
+    float rideRoll=0.f;
     Uint64 pilotTick=0;
     void DrawCast(const D3DRMMATRIX4D&,bool);
     bool onCourse=false;

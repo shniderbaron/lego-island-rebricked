@@ -18,6 +18,8 @@
 #include "mxtimer.h"
 #include "mxtransitionmanager.h"
 #include "mxvariabletable.h"
+#include "roadcontrols.h"
+#include "roi/legoroi.h"
 
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_properties.h>
@@ -76,12 +78,9 @@ void DuneBuggy::Animate(float p_time)
 	IslePathActor::Animate(p_time);
 
 	char buf[200];
-	float speed = abs(m_worldSpeed);
-	float maxLinearVel = NavController()->GetMaxLinearVel();
+	const float speed = RoadControls::speedFraction(m_worldSpeed, NavController()->GetMaxLinearVel());
 
-    SDL_SetFloatProperty(SDL_GetGlobalProperties(),"buggy.roll",m_worldSpeed);
-    SDL_SetFloatProperty(SDL_GetGlobalProperties(),"buggy.speed",maxLinearVel>0 ? speed/maxLinearVel : 0.f);
-	sprintf(buf, "%g", speed / maxLinearVel);
+	sprintf(buf, "%g", speed);
 	VariableTable()->SetVariable(g_varDUNESPEED, buf);
 
 	m_fuel += (p_time - m_time) * -3.333333333e-06f;
@@ -91,7 +90,14 @@ void DuneBuggy::Animate(float p_time)
 
 	m_time = p_time;
 
-    SDL_SetFloatProperty(SDL_GetGlobalProperties(),"buggy.fuel",m_fuel);
+	// The buggy can keep animating while another vehicle is being driven.
+	if (UserActor() == this) {
+		RoadControls::meters(m_worldSpeed, speed, m_fuel);
+		auto props = SDL_GetGlobalProperties();
+		SDL_SetFloatProperty(props, "buggy.roll", m_worldSpeed);
+		SDL_SetFloatProperty(props, "buggy.speed", speed);
+		SDL_SetFloatProperty(props, "buggy.fuel", m_fuel);
+	}
 	sprintf(buf, "%g", m_fuel);
 	VariableTable()->SetVariable(g_varDUNEFUEL, buf);
 }
@@ -99,6 +105,7 @@ void DuneBuggy::Animate(float p_time)
 // FUNCTION: LEGO1 0x10067fa0
 void DuneBuggy::Exit()
 {
+	RoadControls::horn(false);
 	IslePathActor::Exit();
 	GameState()->m_currentArea = LegoGameState::e_dunecar;
 	RemoveFromCurrentWorld(*g_isleScript, m_dashboard);
@@ -130,7 +137,16 @@ MxLong DuneBuggy::HandleClick()
 	}
 
 	m_time = Timer()->GetTime();
-	m_dashboard = IsleScript::c_DuneCarSpeedMeter + GetColorOffset(g_varDBFRFNY4);
+	// Read the front fender saved by the garage. Use the same color
+	// aliases as the exterior, including a red fallback for an empty save.
+	const char* paint = VariableTable()->GetVariable(g_varDBFRFNY4);
+	float r, g, b, a;
+	const bool painted = paint && LegoROI::ColorAliasLookup(paint, r, g, b, a);
+	const auto rgb = painted ? (SDL_lroundf(r * 255.f) << 16) | (SDL_lroundf(g * 255.f) << 8) |
+	                              SDL_lroundf(b * 255.f) : 0xcb1220;
+	SDL_SetNumberProperty(SDL_GetGlobalProperties(), "view.roadPaint", rgb);
+	m_dashboard = painted ? IsleScript::c_DuneCarSpeedMeter + GetColorOffset(g_varDBFRFNY4)
+	                      : IsleScript::c_DuneCarDashboard2_Bitmap;
 
 	InvokeAction(Extra::ActionType::e_start, *g_isleScript, m_dashboard, NULL);
 	InvokeAction(Extra::ActionType::e_start, *g_isleScript, IsleScript::c_DuneCarDashboard, NULL);
@@ -140,6 +156,7 @@ MxLong DuneBuggy::HandleClick()
 	AnimationManager()->SpawnBrickster(&position);
 	AnimationManager()->SpawnMamaPapa(&position);
 	Enter();
+	RoadControls::enter(m_fuel);
 	ControlManager()->Register(this);
 	return 1;
 }
@@ -148,6 +165,9 @@ MxLong DuneBuggy::HandleClick()
 MxLong DuneBuggy::HandleControl(LegoControlManagerNotificationParam& p_param)
 {
 	MxLong result = 0;
+	if (p_param.m_clickedObjectId == IsleScript::c_DuneCarHorn_Ctl) {
+		RoadControls::horn(p_param.m_enabledChild == 1);
+	}
 
 	if (p_param.m_enabledChild == 1) {
 		switch (p_param.m_clickedObjectId) {
@@ -165,7 +185,7 @@ MxLong DuneBuggy::HandleControl(LegoControlManagerNotificationParam& p_param)
 		case IsleScript::c_DuneCarHorn_Ctl:
 			MxSoundPresenter* presenter =
 				(MxSoundPresenter*) CurrentWorld()->Find("MxSoundPresenter", "DuneCarHorn_Sound");
-			presenter->Enable(p_param.m_enabledChild);
+			if (presenter) presenter->Enable(p_param.m_enabledChild);
 			Extension<MultiplayerExt>::Call(MP::HandleHornPressed, (MxU32) p_param.m_clickedObjectId);
 			break;
 		}

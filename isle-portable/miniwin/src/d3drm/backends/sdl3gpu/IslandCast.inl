@@ -127,6 +127,15 @@ void Direct3DRMSDL3GPURenderer::LoadCast()
         return pos==size;
     };
     if (!load()){tracks.clear();SDL_Log("Invalid scene data");}
+    // Keep all original presenters when a player still has older packs.
+    unsigned roadParts=0;
+    for(const auto& a:tracks){
+        if(!a.count)continue;
+        if(a.mode>=200 && a.mode<=210)roadParts|=1u<<(a.mode-200);
+        if(a.mode==179)roadParts|=1u<<11;
+        if(a.mode==181)roadParts|=1u<<12;
+    }
+    roadReady=roadParts==8191u;
     SDL_free(bytes);
     SDL_Log("Island cast: %u parts, %u tracks, %u textures",(unsigned)parts.size(),(unsigned)tracks.size(),(unsigned)castTextures.size());
 }
@@ -169,6 +178,61 @@ bool Direct3DRMSDL3GPURenderer::DrawBicycle(const D3DRMMATRIX4D& world,const D3D
         }
     }
     return submitted;
+}
+
+// Only the parked motobk ROI comes here. Its transform, visibility and click
+// volume remain native. The cinematic ~moto has its own animation and pivot.
+bool Direct3DRMSDL3GPURenderer::DrawParkedMotorcycle(const D3DRMMATRIX4D& world,const D3DRMMATRIX4D& view)
+{
+    bool& submitted=parkedMotoSubmitted[inSun?1:0];
+    if(submitted)return true;
+    const auto props=SDL_GetGlobalProperties();
+    if(SDL_GetBooleanProperty(props,"film.classic",false) ||
+       SDL_GetFloatProperty(props,"rebrick.time",-1.f)>=0.f)return false;
+
+    // Older packs must fall back to the complete disc bike. Check the frame,
+    // fork, both axle poses and all three instrument tracks before drawing.
+    const ActorTrack* assembly[7]={};
+    for(const auto& a:tracks){
+        switch(a.mode){
+        case 175: assembly[0]=&a;break;
+        case 176: assembly[1]=&a;break;
+        case 177: assembly[a.poses[11]<0.f?2:3]=&a;break;
+        case 178: assembly[4]=&a;break;
+        case 179: assembly[5]=&a;break;
+        case 181: assembly[6]=&a;break;
+        }
+    }
+    for(const auto* part:assembly)if(!part)return false;
+    submitted=true;
+    for(const auto* a:assembly){
+        D3DRMMATRIX4D local={},model,mv;
+        local[3][3]=1.f;
+        for(int i=0;i<12;i++)local[i/3][i%3]=a->poses[i];
+        if(a->mode==179){
+            // Zero on the speedometer is at the left stop in dial space.
+            const float c=SDL_cosf(-1.22f),s=SDL_sinf(-1.22f);
+            for(int i=0;i<3;i++){
+                const float x=local[0][i],y=local[1][i];
+                local[0][i]=c*x+s*y;
+                local[1][i]=c*y-s*x;
+            }
+        }
+        if(a->mode==181){
+            const float fuel=SDL_GetFloatProperty(props,"moto.fuel",1.f);
+            if(fuel<.001f)continue;
+            for(int i=0;i<3;i++)local[1][i]*=fuel;
+        }
+        D3DRMMatrixMultiply(model,local,world);
+        D3DRMMatrixMultiply(mv,model,view);
+        Matrix3x3 normal;
+        D3DRMMatrixInvertForNormal(normal,model);
+        for(unsigned k=a->first;k<a->first+a->count;k++){
+            const auto& p=parts[k];
+            SubmitDraw(p.slot,mv,model,view,normal,p.app);
+        }
+    }
+    return true;
 }
 
 void Direct3DRMSDL3GPURenderer::ObserveTraffic(float x,float z)

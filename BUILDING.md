@@ -41,13 +41,20 @@ Start-Process .\Setup.exe -ArgumentList '--build-world' -Wait -PassThru | Select
 Replace the sample path with your local ISO or disc folder. Use the **ExitCode** printed by Start-Process. Build.log records the process results. Run the read-only scene validator with the installed runtime, supplying the actual path to this source tree.
 
 ```powershell
-.\Runtime\python.exe -I -B C:\src\rebricked\tests\verify_packs.py .\Engine
+.\Runtime\python.exe -I -B C:\src\rebricked\tests\verify_packs.py .\Engine --rides
 .\Runtime\python.exe -I -B C:\src\rebricked\tests\verify_garage.py .\GameData
 ```
 
 The validator checks binary headers, sizes, finite coordinates, triangle indices, texture references, track ranges and camera bases. It cannot judge visual fidelity or game progression. Open the game, check the sound through the brick animation, publisher movie and island flight, register a player and test an activity before sharing a build.
 
 From an x64 developer prompt at the repository root, build and run the standalone vector math tests with `cl /std:c++17 /EHsc /O2 /Iisle-portable\3rdparty\vec tests\vec-test.cpp && vec-test.exe`.
+
+To test gamepad input and dashboard targeting after compiling the engine, run the following from the same x64 developer prompt.
+
+```bat
+cl /nologo /std:c++17 /EHsc /ISDL/include /Iisle-portable/miniwin/include /Iisle-portable/LEGO1/lego/legoomni/include/actions /Fe:release/controller_aim.exe /Fo:release/controller_aim.obj tests/controller_aim.cpp release/_deps/sdl3-build/SDL3.lib
+release\controller_aim.exe
+```
 
 ## Publishing changes
 
