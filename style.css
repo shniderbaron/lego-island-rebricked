@@ -221,3 +221,6 @@ dialog::backdrop{background:#010e25e8}
  *{animation:none!important;transition:none!important}
 }
 
+
+/* Keep the garage medallion and calendar visible at every viewport width. */
+.split #after[src*="/garage-after"] ~ .label { top:auto; bottom:clamp(8px,1.2vw,13px); }

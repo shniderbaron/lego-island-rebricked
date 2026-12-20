@@ -29,7 +29,7 @@
     const name = button.dataset.spot;
     const assets = ['before', 'after'].map(side => {
       const i = new Image();
-      i.src = 'assets/' + name + '-' + side + '.webp';
+      i.src = 'assets/' + name + '-' + side + '.webp' + (name === 'garage' && side === 'after' ? '?v=011' : '');
       return i;
     });
     split.setAttribute('aria-busy','true');
@@ -39,7 +39,9 @@
       $('#before').src = assets[0].src;
       $('#after').src = assets[1].src;
       $('#before').alt = button.textContent + ' in the original game';
-      $('#after').alt = button.textContent + ' in RE-BRICKED';
+      $('#after').alt = name === 'garage'
+        ? 'Garage with the red dune buggy behind glass and its silver miniature above the door'
+        : button.textContent + ' in RE-BRICKED';
       spots.forEach(b => b.setAttribute('aria-pressed', String(button === b)));
     } catch {
       if (id === loading) window.location.assign(assets[1].src);
@@ -47,6 +49,13 @@
       if (id === loading) split.removeAttribute('aria-busy');
     }
   }));
+
+  // Link directly to a location without changing the normal landing view.
+  const initial = spots.find(b => b.dataset.spot === location.hash.slice(1));
+  if (initial) {
+    initial.click();
+    $('#compare').scrollIntoView({behavior: 'instant'});
+  }
 
   const viewer = $('#viewer');
   const large = $('#large');
