@@ -1,6 +1,6 @@
 # LEGO Island RE-BRICKED | Player’s guide
 
-**Unofficial fan restoration | Windows x64 | Preview v0.1.0**
+**Unofficial fan restoration | Windows x64 | Preview v0.1.1**
 
 *Screenshot. Pepper rides past the pizzeria on his yellow skateboard with a pizza in hand.*
 

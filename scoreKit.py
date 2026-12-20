@@ -152,17 +152,52 @@ def shelf_book(m):
     m.key=0
 
 
+def buggy_print(m,x,y,z):
+    """Three-quarter view of the open dune car on the resort boxes."""
+    # Fine artwork is a shallow relief. Keep each ink plane separate, with
+    # no solid wheel skirts or roll bars cutting through the carton face.
+    def ink(h,c,*pts):
+        face(m,[(x+a,y+b) for a,b in pts],z+h,c)
+    def oval(a,b,h,rx,ry,c):
+        ink(h,c,*[(a+rx*cos(j*pi/10),b+ry*sin(j*pi/10)) for j in range(20)])
+    oval(.6,2.3,.1,16.6,2.1,'bd8a52')
+    oval(12.1,-.4,.23,3.5,4,black)
+    ink(.36,black,(-15,-4),(15,-3),(14,1),(-13,.2))
+    # Open cockpit, raised seat, and a white tube frame seen over the seat.
+    ink(.49,navy,(-8,-4),(-8,-9),(-5,-9),(-4,-4))
+    ink(.62,pale,(-10,-6),(-10,-13.5),(-8,-13.5),(-8,-6))
+    ink(.62,pale,(-1,-6),(-1,-13.5),(1,-13.5),(1,-6))
+    ink(.75,white,(-10,-13.5),(-7,-15),(3,-15),(1,-13.5))
+    ink(.88,white,(-10,-13.5),(1,-13.5),(1,-12),(-10,-12))
+    ink(.88,silver,(1,-13.5),(3,-15),(3,-7),(1,-6))
+    ink(1.01,black,(1,-5),(4,-10),(5,-9),(3,-4))
+    ink(1.14,black,(2,-10),(3,-11),(7,-8),(6,-7))
+    # Short rear fender, low sill, sloped hood, headlamps and front bumper.
+    ink(1.27,wine,(-15,-6),(9,-5),(8,-1),(-15,-2))
+    ink(1.4,red,(-16,-6),(-14,-8),(-7,-8),(-4,-5),(-16,-5))
+    ink(1.4,red,(0,-5),(4,-8),(9,-6),(9,-3),(0,-3))
+    ink(1.53,'ff4330',(4,-8),(11,-8.5),(16,-5.5),(9,-5))
+    ink(1.66,red,(9,-5),(16,-5.5),(16,-2),(9,-1))
+    for a in (10.6,14.7):oval(a,-3.8,1.79,1,1.1,yellow)
+    ink(1.92,pale,(8,-2),(16.8,-2.8),(16.8,-1.1),(8,-.2))
+    for a,b in ((-10,-.7),(5,.6)):
+        oval(a+1.7,b-.4,2.05,4.7,4.8,black)
+        oval(a,b,2.18,4.3,4.8,'263244')
+        oval(a,b,2.31,2.4,2.7,white)
+        oval(a,b,2.44,1,1.2,steel)
+
+
 def carton(m,l,t,r,b,z,i):
     """Solid blue box with embossed wordmark and a miniature resort scene."""
     B=m.block
     if m.key:m.anchors[m.key]=((l+r)*.5,(t+b)*.5,(r-l)*.5,(b-t)*.5)
     B(l,t,r,b,z-2.2,navy,31,.85)
-    B(l,t,r,t+31,z,blue,21,.75)
-    B(l+1.1,t+.7,r-1.1,t+2,z+.44,sky,.8,.19)
+    B(l,t,r,t+31,z,blue,2.2,.75)
+    B(l+1.1,t+.7,r-1.1,t+2,z+.44,sky,.44,.15)
     # Alternating end panels keep the offset stacks recognizable.
     x=l+3 if i==1 else (l+49 if i==0 else l+5)
-    B(x,t+3,x+15,t+15,z+.7,red,1,.22)
-    B(x,t+16,x+39,t+17,z+.76,sky,1,.22)
+    B(x,t+3,x+15,t+15,z+.7,red,.7,.22)
+    B(x,t+16,x+39,t+17,z+.76,sky,.76,.22)
     glyph={'L':'44447','E':'74747','G':'74757','O':'75557','S':'74717',
            'Y':'55222','T':'72222','M':'57755'}
     def letters(word,u,v,size):
@@ -172,36 +207,26 @@ def carton(m,l,t,r,b,z,i):
                 for left,right in {1:((2,3),),2:((1,2),),4:((0,1),),5:((0,1),(2,3)),
                                    6:((0,2),),7:((0,3),)}[bits]:
                     a=u+(4*j+left)*size
-                    panel(m,[(a,v+row*size,z+1.13),(u+(4*j+right)*size,v+row*size,z+1.13),
-                             (u+(4*j+right)*size,v+(row+1)*size,z+1.13),(a,v+(row+1)*size,z+1.13)],white,1.18)
+                    b=u+(4*j+right)*size
+                    face(m,[(a,v+row*size),(b,v+row*size),
+                            (b,v+(row+1)*size),(a,v+(row+1)*size)],z+1.13,white)
     letters('LEGO',x+.82,t+7.1,.7)
     letters('SYSTEM',x+16,t+6.8,1.04)
     for j,c in enumerate((red,gold,yellow,leaf)):
-        B(x+17,t+13+j*.58,x+40,t+13.47+j*.58,z+.69,c,.8,.09)
+        B(x+17,t+13+j*.58,x+40,t+13.47+j*.58,z+.69,c,.69,.09)
     def scene(u,w):
-        B(u,t+3,u+w,t+29,z+.61,sky,1,.3)
-        B(u+1,t+4,u+w-1,t+19,z+.89,'76d6fb',.8,.2)
-        B(u+1,t+19,u+w-1,t+28,z+.89,'e8d199',.8,.2)
-        for j in range(3):
-            a=u+7+j*2
-            B(a,t+7+j*4,a+2.5,t+12+j*4,z+1.22,'98512e',.7,.2)
+        B(u,t+3,u+w,t+29,z+.61,sky,.61,.2)
+        for top,bottom,c in ((4,19,'76d6fb'),(19,28,'e8d199')):
+            face(m,[(u+1,t+top),(u+w-1,t+top),(u+w-1,t+bottom),(u+1,t+bottom)],z+.8,c)
+        face(m,[(u+6,t+8),(u+8,t+8),(u+11,t+20),(u+8,t+20)],z+.94,'98512e')
         for s in (-1,1):
-            panel(m,[(u+8,t+7,z+1.46),(u+8+4*s,t+5,z+1.46),
-                     (u+8+7*s,t+10,z+1.46),(u+8,t+8,z+1.46)],leaf,.79)
-        # White roll cage and four-wheel buggy on the package end.
-        a=u+w*.59
-        B(a-12,t+16,a+12,t+21,z+1.28,red,.82,.36)
-        B(a-7,t+10,a+7,t+16,z+1.33,white,.81,.44)
-        B(a-5,t+11,a+4,t+16,z+1.57,navy,.74,.19)
-        B(a-13,t+17,a-10,t+19,z+1.62,yellow,.82,.19)
-        for x0 in (a-7,a+7):
-            boss(m,x0,t+21,z+2.42,4.1,4.1,black)
-            boss(m,x0,t+21,z+2.78,2.2,2.2,silver)
+            face(m,[(u+7,t+7),(u+7+3*s,t+5),(u+7+5.6*s,t+11),(u+7,t+9)],z+1.1,leaf)
+        buggy_print(m,u+w*.57,t+21,z+1.14)
     scene(r-52,50)
     if i==0:scene(l+2,46)
     else:
         for j,c in enumerate((sky,navy,sky)):
-            B(l+53+j*7,t+3,l+58+j*7,t+29,z+.5,c,.7,.25)
+            B(l+53+j*7,t+3,l+58+j*7,t+29,z+.5,c,.5,.16)
 
 
 def miniature(m,variant):
@@ -255,11 +280,22 @@ def miniature(m,variant):
             m.post(u,362,381,39,1.4,white)
             B(u-3,371,u+3,381,44,blue,7,.41)
             B(u-2,372,u+2,375,44.6,white,1,.22)
-        mast(120,333);mast(162,342)
-        for a in (88,134):
-            B(a,379,a+14,384,49,red,6,.53)
-            B(a+3,375,a+10,379,48,white,5,.46)
-            for u in (a+3,a+11):boss(m,u,383,50,2,2,black)
+        for a in (62,78,94,120,162):mast(a,333 if a==120 else 342)
+        # LegoBox1_Flc ends on the strip of pumps in front of the shop.
+        # Bed the island on the keyed blue plate, under its own canopy.
+        z=ground(397)
+        B(112,385,155,388.3,z,white,4,.43)
+        B(113,386,154,387,z+.31,red,.31,.1)
+        B(113,367,138,370,z-.6,white,4,.38)
+        B(113,367,138,368,z-.29,red,.31,.1)
+        for a in (117,133):
+            B(a-1.1,370,a+1.1,375,z-1.3,white,2,.21)
+            B(a-2.5,375,a+2.5,385,z-.53,red,3,.26)
+            B(a-2,375.5,a+2,379,z-.12,white,.41,.14)
+            B(a-1.5,376,a+1.5,377.5,z+.21,navy,.33,.11)
+        for a in (144,151):
+            B(a-1.5,379,a+1.5,385,z-.4,blue,3,.24)
+            B(a-1.5,378,a+1.5,379,z-.4,yellow,3,.24)
     else:
         cottage=variant==1
         roof=white if cottage else red

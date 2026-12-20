@@ -1,5 +1,4 @@
 """Police build bay aircraft rig. Geometry and prints come from the player's disc."""
-from scenery import panel
 from pathlib import Path
 import os
 import re
@@ -181,7 +180,7 @@ PAD_TOP=.181
 
 def landingPad(box,stud,cyl,bar):
     from math import cos,sin,pi,hypot
-    from scenery import spindle,I,V
+    from scenery import panel,spindle,I,V
     pitch=.3125
     gray,edge,gunmetal,white='afb5bd','868d97','333943','fbfdff'
     # Lower shoulder, edge lip and gently chamfered top on the round plate.

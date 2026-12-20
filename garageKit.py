@@ -1,34 +1,56 @@
 """Service bay in the fixed Garage.SI camera, in disc pixel coordinates."""
 from math import cos, sin, pi, sqrt, log1p, expm1
 
+from garageBuggy import buggy, calendar_car
 
-def buggy(g,k=1):
-    """Six-stud red dune car, with an open cage and four independent tyres."""
-    tire,red,white='191f2a','de111a','e3eef5'
-    def part(x,y,z,w,h,d,c):
-        g.block(k*(x-w/2),k*y,k*(x+w/2),k*(y+h),k*(z+d/2),c,k*d,min(w,d,h)*k*.09)
-    part(0,-8,0,42,8,67,tire)
-    part(0,-17,0,42,10,66,red)
-    part(0,-20,22,38,4,22,red)
-    part(0,-24,-26,40,7,12,red)
-    part(0,-10,35,44,6,6,white)
-    part(0,-27,-7,24,11,7,tire)
-    part(0,-43,-4,38,4,23,white)
-    for sign in (-1,1):
-        x=sign*16
-        for z in (-14,6):
-            part(x,-40,z,4,24,4,white)
-        part(x,-16,34,7,6,3,'ffcc22')
-        for z in (-18,25):g.stud(sign*10*k,(-26 if z<0 else -22)*k,z*k,3.4*k,red)
-        for z in (-23,22):
-            def ring(r,offset):
-                return [((24+offset)*k*sign,k*r*sin(i*pi/14),k*(z+r*cos(i*pi/14))) for i in range(28)]
-            last=ring(12,-7)
-            for r,d,c in ((14,-5,tire),(14,6,tire),(12,8,tire),(7.5,8,tire),(6,9,white),(3,9,white),(2,10,tire)):
-                edge=ring(r,d)
-                for j in range(28):g.poly([last[j-1],last[j],edge[j],edge[j-1]],c)
-                last=edge
-            g.poly(last,tire)
+
+def motor_bay(stage):
+    """Recessed workshop seen through the glass build door in GARAGE7."""
+    # The rails belong to the distant shutter. Nothing runs across the
+    # foreground glass or through the car as the camera travels sideways.
+    stage.block(465,76,737,324,-184,'1c2e42',8)
+    for x in (465,712):
+        stage.block(x,96,x+9,318,-1,'192941',184)
+    for j, color in enumerate(('35495e','2d4155','263748','2b3d51','314963')):
+        y=85+33*j
+        stage.block(470,y,714,y+32.7,-178,color,6,.8)
+        stage.block(470,y+29,714,y+33,-174,'95abbf',4,.6)
+        stage.block(470,y+28.6,714,y+29.7,-173.5,'dcebf3',2,.3)
+    for x in (512,685):
+        stage.block(x,80,x+6,268,-170,'182737',14,.5)
+        stage.block(x+1,81,x+3,268,-169,'6a8395',3,.3)
+    # The lamp and its pool of light are fixed to the rear lintel.
+    # A radial falloff on the reflector keeps the glow behind the flag.
+    from policeDoor import lens
+    def rim(radius):
+        return [(641+radius*cos(j*pi/24),151+radius*sin(j*pi/24),-176) for j in range(48)]
+    last=rim(31)
+    for j in range(1,19):
+        inner=rim(31-1.65*j)
+        glow=(j/18)**2.2
+        tint=bytes(round(c+(255-c)*glow) for c in (45,65,85)).hex()
+        for i in range(48):
+            stage.poly([last[i-1],last[i],inner[i],inner[i-1]],tint)
+        last=inner
+    lens(stage,641,151,-169,5.5,8,'c3dded')
+    lens(stage,641,151,-168,4.6,1.6,'f9ffff',1)
+
+    # The viewing ramp, shadows and wheel centres share the same pitch.
+    scale,pitch=1.085,.165
+    mount=stage.at(572,248,-69,-.39)
+    floor=scale*34*.40625
+    def slab_y(z,offset=0):
+        return mount.y+(floor+offset+(z-mount.z)*sin(pitch))/cos(pitch)
+    stage.poly([(x,slab_y(z),z) for x,z in
+                ((470,-184),(718,-184),(718,0),(470,0))],'687e97')
+    stage.poly([(470,slab_y(0),0),(718,slab_y(0),0),(718,310,0),(470,310,0)],'687e97')
+    for j,(rx,rz,color) in enumerate(((35,49,'596f85'),(31,45,'485e76'),(27,41,'374a60'))):
+        patch=[]
+        for a in range(48):
+            x,_,z=mount.pos(rx*cos(a*pi/24),0,rz*sin(a*pi/24))
+            patch.append((x,slab_y(z,-.14*(j+1)),z))
+        stage.poly(patch,color)
+    buggy(mount,scale,pitch=pitch)
 
 
 def build(m):
@@ -107,14 +129,7 @@ def build(m):
                 if any(abs(v-(368+29*k))<10 for k in range(5)):continue
             # On the extensions, leave room for the hazard stripes.
             stage.post(x,y-4.9,y+3.5,z,8.2,'666972')
-    stage.block(473,100,714,348,-138,'4b6c95',8,1,4)
-    stage.block(469,262,712,322,-1,'587490',148,1)
-    for y in (140,174,208,242):
-        stage.block(478,y,712,y+4,-122,'b5cadc',16)
-    for x in (534,584,634):
-        stage.block(x,146,x+30,151,-115,white,7,1,1)
-    for x in (474,610):stage.block(x,106,x+8,319,-1,navy,139)
-    buggy(stage.at(572,249,-57,-.86),.92)
+    motor_bay(stage)
     # Studded fascia, jambs, lift rails and a recessed door sill.
     for x in (478,609):
         for j in range(10):
@@ -130,19 +145,21 @@ def build(m):
     for l,t,r,b in ((488,123,499,305),(597,123,608,305),(499,123,597,137),(499,292,597,305)):
         stage.block(l,t,r,b,13,blue,15,1.1)
     stage.poly([(x,y,5) for x,y in ((498,136),(598,136),(598,293),(498,293))],'82c5ea',13)
-    for y in (151,189,227,265):
-        stage.block(499,y,597,y+2.2,6.4,'9ccee9',2,.28)
-    stage.block(581,209,599,226,19,navy,7)
-    stage.block(580,212,587,224,25,blue,9)
-    stage.block(580,212,587,224,26,'327bea',2)
-    disc(556,78,6,31,31,steel)
-    disc(556,78,7,29.5,29.5,silver)
-    disc(556,78,8,27,27,black)
-    buggy(stage.at(548,89,25,-1.09),.44)
+    # Inset latch on the right stile, clear of the front fender.
+    stage.block(590,209,604,228,18,navy,7,.6)
+    stage.block(589,211,601,225,22,blue,6,.6)
+    stage.block(589,212,592,224,22.5,'3076dd',2,.4)
+    # Concentric steel bezel around the original silver-on-dark car.
+    from policeDoor import lens
+    lens(m,556,78,5,30,5,steel)
+    lens(m,556,78,6.2,27.8,1.5,'262f3a')
+    lens(m,556,78,7.2,26.5,1.2,'e9f4f7')
+    lens(m,556,78,8.2,25.3,1.2,'061711')
+    buggy(stage.at(547,93.2,28,-.31),.332,white=True,pitch=.61)
     m.key=0
     box(17,12,95,103,5,white,depth=5)
     box(20,16,92,56,5.6,'8fcde9',1,.3)
-    buggy(stage.at(66,46,22,-1.32),.58)
+    calendar_car(m)
     for i in range(8):line(21+i*10,60,21+i*10,99,6,.58,steel)
     for i in range(5):line(21,60+i*9.75,91,60+i*9.75,6,.58,steel)
     for i in (0,2,3):disc(26+i*10,64.5+i*9.75,6.3,2,2,red)

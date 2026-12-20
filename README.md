@@ -6,6 +6,12 @@
 
 ![Evening at the pizzeria](https://shniderbaron.github.io/lego-island-rebricked/assets/sunset.webp)
 
+## Garage update · v0.1.1
+
+The garage now builds its parked buggy and the silver sign above the door from the assembled model on your disc. The revised bay also includes a recessed shutter, a lamp, and a new hill-climb miniature on the calendar. The score room has updated kit artwork and a service station with a pump island.
+
+**Upgrading from v0.1.0?** Extract the new Windows kit to a separate folder and import your game again. Setup reuses cached rooms in an existing installation. Keep your previous folder and saves.
+
 ## Start here
 
 You need your own complete copy of the original game. The Windows kit contains the engine and tools to build the island locally. **No original disc image, game data, soundtrack or saves are supplied.** The test edition is English 1.1. Support for other languages, revisions and incomplete hard-drive installs is unconfirmed.

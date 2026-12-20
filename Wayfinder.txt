@@ -1,5 +1,8 @@
 LEGO Island RE-BRICKED  |  Wayfinder
-Windows preview 0.1.0
+Windows preview 0.1.1
+
+For the updated garage, extract this release in a new folder and import your
+disc there. Keep your previous installation and its saves separate.
 
 Open Setup.exe to start in 1920 x 1080 fullscreen.
 Hold Shift at launch for a 1280 x 720 window. Use Alt + Enter to switch.

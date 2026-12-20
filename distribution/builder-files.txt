@@ -63,6 +63,7 @@ jukeboxKit.py
 roundBrick.py
 hospitalKit.py
 garageKit.py
+garageBuggy.py
 infoKit.py
 skyKit.py
 foyerKit.py

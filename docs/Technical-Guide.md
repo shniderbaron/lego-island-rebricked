@@ -1,6 +1,6 @@
 # LEGO Island RE-BRICKED | Technical guide
 
-**Unofficial fan restoration | Windows x64 | Preview v0.1.0**
+**Unofficial fan restoration | Windows x64 | Preview v0.1.1**
 
 *Screenshot. The Brickster flies the police helicopter over the hillside toward the tower.*
 

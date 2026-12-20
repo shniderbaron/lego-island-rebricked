@@ -42,6 +42,7 @@ Replace the sample path with your local ISO or disc folder. Use the **ExitCode**
 
 ```powershell
 .\Runtime\python.exe -I -B C:\src\rebricked\tests\verify_packs.py .\Engine
+.\Runtime\python.exe -I -B C:\src\rebricked\tests\verify_garage.py .\GameData
 ```
 
 The validator checks binary headers, sizes, finite coordinates, triangle indices, texture references, track ranges and camera bases. It cannot judge visual fidelity or game progression. Open the game, check the sound through the brick animation, publisher movie and island flight, register a player and test an activity before sharing a build.
