@@ -1,0 +1,48 @@
+LEGO Island RE-BRICKED  |  Wayfinder
+Windows preview 0.1.0
+
+Open Setup.exe to start in 1920 x 1080 fullscreen.
+Hold Shift at launch for a 1280 x 720 window. Use Alt + Enter to switch.
+F12 takes an in-game screenshot. Saves in this folder are independent.
+
+The opening
+
+The first 14 seconds are rendered live from 3D bricks to the disc audio.
+The original publisher movie plays next, then the real-time island flight.
+Use Space or X to skip where the game allows it.
+
+Finding your way
+
+Hold Y on the controller or either Ctrl key to light up a current objective.
+Turn toward the edge arrow until you see the gold beam and diamond.
+The light can show through walls. Follow the roads to reach it.
+Release to fade it out. No marker appears while exploring freely.
+Tap Y to toggle the pointer. B closes that pointer. View / Back is Escape
+and can cancel your delivery. Left bumper toggles the race map.
+Hold Left Alt for quicker acceleration. See Controller.md for more.
+
+Pepper's pizza
+
+Open the blue book at the tower, enter a name and confirm with the yellow
+check mark. Drag Pepper's portrait onto the pizza symbol to go there.
+Select the pizzeria and accept the pizza during the offer or within five
+seconds of the end of the dialogue. Stay on the skateboard.
+
+Go past the sharks toward the police station. Before the uphill section,
+take the side road to the jail next to the helipad. Cross the approach
+toward the cell. The handoff is automatic. If you came around the side,
+back up and ride in again. Deliver with the helicopter already built to
+advance the Brickster story. Otherwise, build it at the police station
+and take Pepper's pizza there again.
+
+Clicking the hand dismounts and cancels the run. To retry, let the exit
+finish, then select the pizzeria and accept a new pizza. A trip to the
+tower also ends the delivery. Return to the pizzeria to start again.
+
+Other deliveries
+Mama    Police station
+Papa    Racetrack
+Laura   Hospital
+Nick    Octan service station
+
+The installation contains your original files after setup. Share the release URL, never your installed folder.

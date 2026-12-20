@@ -1,0 +1,2 @@
+# The port includes mixed encodings. Keep the source byte-for-byte.
+* -text

@@ -1,0 +1,30 @@
+#include "resource.h"
+
+#ifdef __MINGW32__
+#include "winuser.h"
+1 RT_MANIFEST "isle.exe.manifest"
+#endif
+
+1 VERSIONINFO
+FILEVERSION 0,1,0,0
+PRODUCTVERSION 0,1,0,0
+FILEOS 0x40004
+FILETYPE 0x1
+{
+    BLOCK "StringFileInfo"
+    {
+        BLOCK "040904b0"
+        {
+            VALUE "FileDescription", "RE-BRICKED fan restoration"
+            VALUE "FileVersion", "0.1.0"
+            VALUE "InternalName", "isle"
+            VALUE "OriginalFilename", "isle.exe"
+            VALUE "ProductName", "RE-BRICKED"
+            VALUE "ProductVersion", "0.1.0"
+        }
+    }
+    BLOCK "VarFileInfo"
+    {
+        VALUE "Translation", 0x0409, 0x04B0
+    }
+}

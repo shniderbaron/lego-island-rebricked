@@ -1,13 +1,45 @@
-# LEGO Island RE-BRICKED
+# RE-BRICKED
 
-**A fan restoration for Windows by Shniderbaron.** Revisit the pizzeria, ride down to the beach and race through a torchlit castle. RE-BRICKED runs on a modified version of [isle-portable](https://github.com/isledecomp/isle-portable), building its scenes on your computer from a copy of the original 1997 game.
+**A free, independent fan restoration of LEGO® Island (1997) for Windows x64.** Built by Shniderbaron on the work of the [isle-portable](https://github.com/isledecomp/isle-portable) and [LEGO Island decompilation](https://github.com/isledecomp/isle) communities.
 
-## Release in preparation
+[Download the Windows preview](https://github.com/shniderbaron/lego-island-rebricked/releases/latest/download/Re-Bricked-Windows-x64.zip) · [Explore the island](https://weinberggraphics.com/lego-island-re-bricked/) · [Screenshots, comparisons and both PDF guides](https://github.com/shniderbaron/lego-island-rebricked/releases/latest/download/Re-Bricked-Media.zip)
 
-The first Windows preview is in testing. Original game data is required. The target is the complete English 1.1 release. Save files and game data stay on your computer.
+![Evening at the pizzeria](https://shniderbaron.github.io/lego-island-rebricked/assets/sunset.webp)
 
-## Credits
+## Start here
 
-Thank you to the maintainers and contributors of isle-portable and the LEGO Island decompilation project. Their work made this restoration possible.
+You need your own complete copy of the original game. The Windows kit contains the engine and tools to build the island locally. **No original disc image, game data, soundtrack or saves are supplied.** The test edition is English 1.1. Support for other languages, revisions and incomplete hard-drive installs is unconfirmed.
 
-This free, unofficial fan project is independent of the LEGO Group and Mindscape. It is not affiliated with, authorized, endorsed or sponsored by them. Original game content, trademarks and music belong to their respective owners.
+1. Use Windows 10 or 11 x64 with a Direct3D 12 GPU, .NET Framework 4.8 and at least 5 GB free. Extract **Re-Bricked-Windows-x64.zip** into a new, writable folder. A short path is best.
+2. Open **Setup.exe**. Choose your CD, a local ISO image or the folder with the full disc contents. Setup needs all 46 entries in [Files.txt](Files.txt). It copies only those files.
+3. Leave the folder in place while Setup builds the scenery, cast and opening. The first build can take several minutes. Launch with **Setup.exe** again to use the cached scenes.
+4. Hold **Shift** at launch for a 720p window. The default is 1080p fullscreen. **Alt + Enter** switches modes and **F12** takes a screenshot.
+
+Open the blue book at the Information Center to make a profile. For a first delivery, drag Pepper’s portrait to the pizza marker. Accept the pizza, stay on the skateboard and follow the road past the sharks to the jail beside the helipad. Build the helicopter first to advance the Brickster story.
+
+## What changed
+
+- **Across the island** · Reworked buildings, brick courses, roofs, glass, slopes, studded shorelines, trees and water. The sun moves, windows light up and street lamps come on at night.
+- **On the road** · First-person hands, held items and animated vehicle controls. Drivers, pedestrians, spectators, boats and riders bring movement to the streets, beach and racetrack.
+- **At the races** · A rebuilt underground course with gates, towers, glowing ghosts, firelight and a dragon. Race maps and dashboard controls sit in the cockpit.
+- **Indoors** · Widescreen rooms, raised signs, build stations and animated controls. Visit the Information Center, hospital, police station and workshops.
+- **Opening and sound** · A real-time brick assembly and island fly-through use the original audio from your copy. The original publisher movie still plays between them.
+- **Controls** · Mouse look, Xbox-style input and an optional objective beam. Hold **Y** or **Ctrl** while on a mission. A quick tap of **Y** switches to pointer mode. **View / Back** sends Escape and can cancel a delivery.
+
+[Player guide](docs/Player-Guide.md) · [Controller reference](Controller.md) · [Delivery routes](Wayfinder.txt) · [Technical guide](docs/Technical-Guide.md) · [Build from source](BUILDING.md)
+
+## Preview limitations and reporting problems
+
+This is an early community build. A successful import does not guarantee every mission, controller or GPU works. Keep your previous copy and back up **Saves** before trying another version. Save compatibility between previews is unverified.
+
+If Setup reports missing data, use the complete disc directory. If the local build failed after import, keep the files, check **Build.log** and retry Setup. Use a fresh folder if switching copies. Never send an installed folder or the contents of GameData.
+
+[Report a bug](https://github.com/shniderbaron/lego-island-rebricked/issues/new) with the preview version, disc edition, Windows version, GPU, input device, location and steps to reproduce. Remove usernames, local paths and other personal details from any log excerpt. Please keep original game files, generated scene packs and saved games out of issues and pull requests.
+
+## Credits and rights
+
+Thank you to the original creators at Mindscape, the engine restoration community and the maintainers of the libraries in [Third-party notices](THIRD_PARTY.md). Shniderbaron directed the restoration with AI assistance from Astra 6.3.
+
+The combined code is distributed under [GNU GPL version 3](LICENSE). Individual upstream files retain their notices and licenses. This license covers code and grants no rights to the original game, music, trademarks, screenshots or other third-party material. Share the clean release link, never a configured installation.
+
+LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this project. This independent fan project is also unaffiliated with Mindscape or any other game rights holder.
